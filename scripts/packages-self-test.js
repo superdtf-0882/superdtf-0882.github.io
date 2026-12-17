@@ -57,6 +57,9 @@ const sharp = copies("sharp");
 ok(sharp.every((c) => atLeast(c.version, "0.35.5")), "sharp, where present, at 0.35.5 or later", sharp.map((c) => c.version).join(" ") || "absent");
 const smj = copies("source-map-js");
 ok(smj.every((c) => atLeast(c.version, "1.2.2")), "every source-map-js at 1.2.2 or later", smj.map((c) => c.version).join(" "));
+// Flagged critical in 2026-12, in the development tools alone (OKF-TOGAF#284).
+const spawn = copies("cross-spawn");
+ok(spawn.every((c) => atLeast(c.version, "7.1.1")), "every cross-spawn, where present, at 7.1.1 or later", spawn.map((c) => c.version).join(" ") || "absent");
 
 // postcss, and the override that holds it
 const pcss = copies("postcss");
