@@ -12,6 +12,7 @@ const staticPages = [
   '/complexity-sovereignty-assessment/',
   '/blackseamonitor/',
   '/prodmanfinance/',
+  '/userstories/',
 ];
 
 const nextConfig = {

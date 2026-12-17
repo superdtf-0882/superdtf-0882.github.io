@@ -27,13 +27,24 @@ page is right.
 
 /sampleprototypes/
   Index page describing the working prototypes. Serves its own text.
-  Two are on this domain, the finance tool and the assessment below;
-  the third is on a separate subdomain:
+  Three are on this domain, the user story tool, the finance tool and
+  the assessment below; the fourth is on a separate subdomain:
 
   https://prototypes.davidfacer.com/dinotherapy
     Dinosaur Comics Therapy. A small interactive piece.
 
 ## Prototypes on this domain
+
+/userstories/
+  User Stories for Product Managers. A tool for product managers to
+  write user stories an AI agent or a developer can build from, by
+  seeing the guesses the builder would have to make. Two panels: the
+  story and the notes for its builder on one side, and on the other the
+  handoff the builder receives, with the guesses found from the words
+  in each part. Six practice drills, each with a model answer, or a
+  story of the visitor's own. The drills and guesses run in the
+  browser, so a reader that does not execute JavaScript gets the
+  explanations without them. Free to use; it stores and sends nothing.
 
 /prodmanfinance/
   Finance for Product Managers. A tool for product managers to frame

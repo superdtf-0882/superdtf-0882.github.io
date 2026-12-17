@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Stories for Product Managers — David Facer</title>
+<meta name="description" content="A tool for product managers to write user stories an AI agent or a developer can build from, by seeing the guesses the builder would have to make.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A0C10' stroke='%23B8924A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23B8924A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: davidfacer.com's dark stage, as Finance for Product Managers and Market Readiness. A practice bar, then two panels: the story the product manager writes, and the handoff the builder receives. */
+:root {
+  /* davidfacer.com tokens (sampleprototypes/index.html) */
+  --ink: #0A0C10;
+  --panel: #14171D;
+  --panel-2: #191D24;
+  --hairline: #232730;
+  --paper: #ECEEF1;
+  --smoke: #C9CDD3;
+  --dim: #868C97;
+  --brass: #B8924A;
+  --brass-soft: rgba(184, 146, 74, 0.14);
+  /* semantic, kept apart from the brass accent: mainstream, early majority, early adopters only */
+  --clear: #82B894;
+  --clear-soft: rgba(130, 184, 148, 0.12);
+  --mid: #C9A85E;
+  --mid-soft: rgba(201, 168, 94, 0.12);
+  --short: #D3826C;
+  --short-soft: rgba(211, 130, 108, 0.12);
+  --display: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 35%, #11141A 0%, #07080B 100%) fixed, var(--ink);
+  color: var(--smoke);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.backdrop svg { width: 100%; height: 100%; }
+.name {
+  position: fixed; top: calc(20px + env(safe-area-inset-top, 0px)); left: max(20px, env(safe-area-inset-left, 0px));
+  z-index: 3; color: var(--dim); font-size: 13px; letter-spacing: 0.04em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; border-radius: 6px; padding: 4px 6px;
+}
+.name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--brass); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--brass); }
+.name:hover { color: var(--paper); }
+.copyright { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: max(22px, env(safe-area-inset-right, 0px)); z-index: 3; color: rgba(134,140,151,0.6); font: 12px var(--mono); letter-spacing: 0.05em; }
+@media (max-width: 640px) { .copyright { display: none; } }
+
+main { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding-block: 96px 80px; }
+.eyebrow { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.18em; color: var(--dim); margin: 0 0 14px; }
+h1 { font: 500 clamp(30px, 5vw, 42px)/1.15 var(--display); color: var(--paper); margin: 0 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+.lead { max-width: 64ch; margin: 0 0 36px; color: var(--smoke); font-size: 16px; }
+h2 { font: 500 24px/1.25 var(--display); color: var(--paper); margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin: 0 0 14px; }
+p { margin: 0; }
+a { color: var(--brass); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* The four releases */
+.chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: 14px; background: rgba(20,23,29,0.82); overflow: hidden; margin-bottom: 28px; }
+.link { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; position: relative; min-width: 0; }
+.link + .link { border-left: 1px solid var(--hairline); }
+.link + .link::before { content: "→"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; font-size: 11px; line-height: 16px; text-align: center; color: var(--dim); background: var(--panel); border-radius: 50%; }
+.link:hover { background: rgba(255,255,255,0.02); }
+.link .k { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
+.link .v { font: 500 24px/1.2 var(--display); color: var(--paper); font-variant-numeric: tabular-nums; }
+.link .s { font-size: 12.5px; color: var(--dim); line-height: 1.4; }
+.v.clear, .r.clear { color: var(--clear); }
+.v.even, .r.even { color: var(--mid); }
+.v.short, .r.short { color: var(--short); }
+@media (max-width: 720px) {
+  .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .link:nth-child(3) { border-left: 0; }
+  .link:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+  .link:nth-child(3)::before { display: none; }
+}
+
+/* Steps */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.tab { font: 500 13px var(--sans); color: var(--dim); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.tab .n { font-family: var(--mono); font-size: 11.5px; margin-right: 6px; color: var(--brass); }
+.tab:hover { color: var(--paper); border-color: rgba(184,146,74,0.4); }
+.tab[aria-selected="true"] { color: var(--paper); border-color: var(--brass); background: var(--brass-soft); }
+.panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 28px; }
+.panel-head { margin-bottom: 22px; max-width: 70ch; }
+.panel-head p + p { margin-top: 8px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } .panel { padding: 20px; } }
+
+/* Inputs */
+.field { display: grid; gap: 6px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--hairline); }
+.field:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field label, .label { font-weight: 600; color: var(--paper); font-size: 14px; }
+.help { font-size: 13px; color: var(--dim); line-height: 1.5; }
+.help b { color: var(--smoke); font-weight: 500; }
+.num { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.num input { width: 70px; text-align: right; }
+.num span { font: 13px var(--mono); color: var(--dim); }
+input[type="number"], input[type="text"], select, textarea {
+  background: var(--ink); color: var(--paper); border: 1px solid var(--hairline); border-radius: 8px;
+  padding: 6px 9px; font: 14px var(--sans); min-width: 0;
+}
+input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+input:focus, select:focus, textarea:focus { border-color: var(--brass); outline: none; }
+input[type="range"] { width: 100%; accent-color: var(--brass); margin: 2px 0 0; }
+.wide { width: 100%; }
+.lv-val { font: 13px var(--mono); color: var(--brass); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.top-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-bottom: 24px; }
+@media (max-width: 820px) { .top-fields { grid-template-columns: minmax(0, 1fr); } }
+.top-fields .field { border-bottom: 0; margin: 0; padding: 0; align-content: start; }
+
+/* Dimension cards */
+.dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.dim { background: var(--panel-2); border: 1px solid var(--hairline); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.dim-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dim-n { font: 500 12px var(--mono); color: var(--brass); }
+.dim-name { font: 600 15px var(--sans) !important; }
+.x { font: 500 12px var(--sans); color: var(--dim); background: transparent; border: 1px solid var(--hairline); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+.x:hover { color: var(--short); border-color: rgba(211,130,108,0.45); }
+.sub { display: grid; gap: 5px; }
+.sub label { font-size: 12.5px; font-weight: 500; color: var(--smoke); }
+.levels { display: grid; gap: 8px; }
+.levels-head { display: flex; justify-content: space-between; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); }
+.lvl { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.lvl .ln { font: 12px var(--mono); color: var(--dim); }
+.lvl input[type="text"] { font-size: 13px; }
+.adders { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Roadmap */
+.scroll { overflow-x: auto; }
+table.plan { width: 100%; border-collapse: collapse; min-width: 640px; }
+.plan th, .plan td { padding: 10px 10px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+.plan th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); font-weight: 500; }
+.plan td:first-child { color: var(--paper); font-weight: 600; font-size: 14px; width: 22%; }
+.plan select { width: 100%; font-size: 13px; }
+.plan .cellshare { margin-top: 6px; display: block; }
+.plan tfoot td { border-bottom: 0; border-top: 1px solid var(--brass); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.clear { color: var(--clear); background: var(--clear-soft); }
+.pill.even { color: var(--mid); background: var(--mid-soft); }
+.pill.short { color: var(--short); background: var(--short-soft); }
+.range { display: block; margin-top: 4px; font: 11.5px var(--mono); color: var(--dim); }
+.key { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; font-size: 12.5px; color: var(--dim); }
+
+/* Results */
+.result { background: var(--panel-2); border: 1px solid var(--hairline); border-radius: 14px; padding: 22px; }
+.result + .result, .result + .note, .note + .note, .note + .result { margin-top: 14px; }
+.note { border-left: 2px solid var(--brass); padding: 2px 0 2px 14px; color: var(--smoke); font-size: 14px; }
+.note .h { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--brass); margin-bottom: 4px; }
+.chart { width: 100%; height: auto; display: block; margin-top: 4px; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+.legend i { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.years { display: grid; gap: 10px; margin-top: 18px; }
+.yr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 16px; border: 1px solid var(--hairline); border-radius: 12px; }
+.yr .t { color: var(--paper); font-weight: 600; font-size: 14px; }
+.yr .r { font: 500 13px var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yr .d { grid-column: 1 / -1; font-size: 13.5px; color: var(--dim); }
+.yr .d b { color: var(--smoke); font-weight: 500; }
+.yr.worst { border-color: var(--brass); background: var(--brass-soft); }
+table.buy { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.buy th, .buy td { padding: 8px 6px; border-bottom: 1px solid var(--hairline); text-align: right; font-size: 13.5px; }
+.buy th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); }
+.buy th:first-child, .buy td:first-child { text-align: left; }
+.buy td { color: var(--paper); font-family: var(--mono); font-size: 13px; }
+.buy td:first-child { font-family: var(--sans); color: var(--smoke); }
+.say { margin-top: 14px; padding: 16px; border: 1px dashed var(--hairline); border-radius: 12px; }
+.say p { font: 400 16px/1.55 var(--display); color: var(--paper); }
+.say .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.btn { font: 500 13px var(--sans); color: var(--ink); background: var(--brass); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--brass); border: 1px solid rgba(184,146,74,0.45); padding: 6px 11px; font-size: 12.5px; }
+.next { margin-top: 18px; display: flex; justify-content: flex-end; }
+.warn { font-size: 12.5px; color: var(--short); }
+details.more { margin-top: 18px; }
+details.more summary { cursor: pointer; color: var(--brass); font-size: 13.5px; font-weight: 500; }
+details.more[open] summary { margin-bottom: 10px; }
+details.more textarea { width: 100%; min-height: 140px; font: 12px/1.5 var(--mono); }
+.row-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.status { font-size: 12.5px; color: var(--dim); }
+.fine { margin-top: 28px; font-size: 13px; color: var(--dim); max-width: 75ch; }
+.fine p + p { margin-top: 8px; }
+.back { margin-top: 40px; text-align: center; }
+.back a { color: var(--dim); font-size: 14px; text-decoration: none; }
+.back a:hover { color: var(--brass); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Practice bar */
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.bar label { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
+.bar select { font-size: 14px; padding: 7px 10px; min-width: 0; max-width: 100%; flex: 0 1 340px; }
+.brief-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px 28px; margin-bottom: 26px; align-items: start; }
+@media (max-width: 820px) { .brief-intro { grid-template-columns: minmax(0, 1fr); } }
+.built { background: var(--short-soft); border: 1px solid rgba(211,130,108,0.28); border-radius: 12px; padding: 13px 16px; }
+.built .h { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--short); margin-bottom: 6px; }
+.built ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--smoke); }
+
+/* The two panels */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.panel h2 + .help { margin-bottom: 18px; }
+.group + .group { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+.part-tag { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--brass); margin-right: 6px; }
+textarea { width: 100%; resize: vertical; line-height: 1.5; }
+.field textarea { min-height: 44px; }
+.verbrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+.standing { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border: 1px dashed var(--hairline); border-radius: 8px; font-size: 13.5px; color: var(--smoke); }
+.linkish { font: inherit; font-size: 12.5px; color: var(--brass); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; justify-self: start; }
+.crit { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+.crit .ln { font: 12px var(--mono); color: var(--dim); padding-top: 8px; }
+
+/* The handoff */
+.handoff { background: var(--panel-2); }
+.count { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 6px; }
+.count .n { font: 500 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+.count .n.short { color: var(--short); }
+.count .n.clear { color: var(--clear); }
+.count .t { color: var(--smoke); font-size: 14px; }
+.sec { padding: 14px 0; border-top: 1px solid var(--hairline); }
+.sec:first-of-type { border-top: 0; }
+.sec .k { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); display: block; margin-bottom: 6px; }
+.sec .story { font: 400 17px/1.5 var(--display); color: var(--paper); }
+.sec .gap { color: var(--dim); }
+.sec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--smoke); }
+.sec .meta { font-size: 13.5px; color: var(--smoke); margin-top: 6px; }
+.sec .meta b { color: var(--dim); font-weight: 500; }
+.sec .empty { font-size: 13px; color: var(--dim); font-style: italic; }
+.guess { margin-top: 10px; padding: 2px 0 2px 14px; border-left: 2px solid var(--short); display: grid; gap: 4px; }
+.guess p { font-size: 13.5px; color: var(--paper); }
+.guess p b { color: var(--short); font-weight: 600; }
+.guess.key { border-left-color: var(--mid); }
+.guess.key p b { color: var(--mid); }
+.guess .acts { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.split { margin: 10px 0 4px; padding: 13px 15px; border: 1px solid rgba(201,168,94,0.35); border-radius: 12px; }
+.split .h { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--mid); margin-bottom: 6px; }
+.split p + p { margin-top: 6px; }
+.split p { font-size: 13.5px; color: var(--smoke); }
+.split b { color: var(--paper); font-weight: 600; }
+.allways { margin-top: 8px; font-size: 13px; }
+.allways summary { cursor: pointer; color: var(--brass); }
+.allways ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--dim); }
+.allways li b { color: var(--smoke); font-weight: 500; }
+.fixed { font-size: 13.5px; color: var(--smoke); }
+
+/* Model answer */
+details.model { margin-top: 18px; }
+details.model > summary { cursor: pointer; color: var(--brass); font-weight: 500; font-size: 14.5px; }
+details.model[open] > summary { margin-bottom: 14px; }
+.points { margin: 0 0 16px; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--smoke); }
+[hidden] { display: none !important; }
+
+/* On a phone the handoff sits below the story, so a bar keeps the count in view. */
+.mcount { display: none; }
+@media (max-width: 900px) {
+  .mcount { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: rgba(20,23,29,0.96); border-top: 1px solid var(--hairline); font-size: 13.5px; color: var(--smoke); }
+  .mcount b { font-family: var(--display); font-size: 18px; font-weight: 500; margin-right: 6px; }
+  .mcount b.short { color: var(--short); } .mcount b.clear { color: var(--clear); }
+  main { padding-bottom: 120px; }
+}
+
+/* "See the handoff" scrolls here; the fixed name covers the top of the page. */
+#h-handoff { scroll-margin-top: 72px; }
+
+.say #say { font: 400 16px/1.55 var(--display); color: var(--paper); }
+.say #say .gap { color: var(--dim); }
+.say #say-sub { font: 13px/1.5 var(--sans); color: var(--dim); }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-50,120 C180,90 320,150 560,115 C800,80 980,140 1220,105 C1400,80 1550,110 1650,95" stroke="#B8924A" stroke-opacity="0.045" stroke-width="1.1" fill="none"/>
+    <path d="M-50,210 C160,250 340,180 580,225 C820,270 1000,195 1240,235 C1420,265 1560,210 1650,230" stroke="#3A4150" stroke-opacity="0.07" stroke-width="1" fill="none"/>
+    <path d="M-50,330 C190,300 360,360 600,320 C840,280 1020,350 1260,310 C1440,280 1560,330 1650,305" stroke="#B8924A" stroke-opacity="0.04" stroke-width="1.1" fill="none"/>
+    <path d="M-50,460 C170,500 350,430 590,475 C830,520 1010,440 1250,485 C1430,515 1560,460 1650,480" stroke="#3A4150" stroke-opacity="0.06" stroke-width="1" fill="none"/>
+  </svg>
+</div>
+
+<a class="name" href="https://davidfacer.com/">David Facer</a>
+<div class="copyright">© 2026</div>
+
+
+<main>
+  <p class="eyebrow">Prototype · Could someone build this without asking?</p>
+  <h1>User Stories for Product Managers</h1>
+  <p class="lead">A user story used to be a reminder to talk: whoever built it walked over and asked. Today the builder is often an AI agent, and an agent doesn't ask. It guesses. Write the story, and the handoff beside it shows what the builder receives and the guesses it would have to make. The story below is a practice drill; replace it with yours.</p>
+
+  <div class="bar">
+    <label for="pick">Practise on</label>
+    <select id="pick"></select>
+    <button class="btn ghost" type="button" id="next">Next drill</button>
+    <button class="btn ghost" type="button" id="restart">Start again</button>
+  </div>
+  <div class="brief-intro" id="intro"></div>
+
+  <div class="work">
+    <!-- What the product manager writes -->
+    <section class="panel" aria-labelledby="h-story">
+      <div class="group">
+        <h2 id="h-story">The story</h2>
+        <p class="help">For the people who decide whether to build it.</p>
+        <div class="field">
+          <label for="f-when"><span class="part-tag">When</span>the event that makes it needed</label>
+          <div id="when-box">
+            <textarea id="f-when" rows="2" placeholder="A customer disputes an invoice that has already been sent"></textarea>
+          </div>
+          <button class="linkish" type="button" id="make-standing">It holds all the time? Make it a standing rule</button>
+          <div class="standing" id="is-standing" hidden><span><b>A standing rule.</b> It holds all the time, so there is no event.</span><button class="linkish" type="button" id="undo-standing">Undo</button></div>
+        </div>
+        <div class="field">
+          <label for="f-actor"><span class="part-tag">As a</span>whose need it is</label>
+          <input type="text" id="f-actor" class="wide" placeholder="Accounts Receivable Specialist">
+        </div>
+        <div class="field">
+          <label for="f-capability"><span class="part-tag">I need</span>what they can do once it ships</label>
+          <div class="verbrow">
+            <select id="f-verb" aria-label="How strongly"></select>
+            <textarea id="f-capability" rows="2" placeholder="to replace a disputed invoice with a corrected one"></textarea>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-value"><span class="part-tag">So that</span>what changes</label>
+          <textarea id="f-value" rows="2" placeholder="the customer pays the right amount without a back-and-forth"></textarea>
+          <label for="f-measure" style="font-size:13px;font-weight:500;color:var(--smoke);margin-top:4px">The measure it should move</label>
+          <input type="text" id="f-measure" class="wide" placeholder="Days from dispute to payment">
+          <p class="help"><a href="/prodmanfinance/">Finance for Product Managers</a> turns a measure into what the story is worth.</p>
+        </div>
+        <div class="field">
+          <span class="label"><span class="part-tag">Done when</span>each one becomes a test</span>
+          <div id="crits"></div>
+          <button class="btn ghost" type="button" id="add-crit">Add a criterion</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>For the builder</h2>
+        <p class="help">What a developer used to ask you in the hallway. One item per line.</p>
+        <div class="field">
+          <label for="f-scope"><span class="part-tag">Not in this story</span>where it ends</label>
+          <textarea id="f-scope" rows="2" placeholder="Credit notes"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-constraints"><span class="part-tag">Use and don't touch</span>what to reuse, and what to leave alone</label>
+          <textarea id="f-constraints" rows="2" placeholder="Use the existing invoice numbering"></textarea>
+          <p class="help">Constraints, not design. Still leave how it looks to the builder.</p>
+        </div>
+        <div class="field">
+          <label for="f-terms"><span class="part-tag">Terms</span>your product's own words</label>
+          <textarea id="f-terms" rows="2" placeholder="Void: cancelled and kept on record, never deleted"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-stop"><span class="part-tag">Stop and ask when</span>what it must not decide alone</label>
+          <textarea id="f-stop" rows="2" placeholder="The invoice is partly paid"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- What the builder receives -->
+    <section class="panel handoff" aria-labelledby="h-handoff">
+      <h2 id="h-handoff">The handoff</h2>
+      <p class="help">What a person or an agent would build from, and what it would have to guess.</p>
+      <div class="count" id="count" aria-live="polite"></div>
+      <div id="split"></div>
+      <div id="brief"></div>
+      <div class="say">
+        <div class="row"><h3 style="margin:0">Hand it to your agent</h3><button class="btn ghost" id="copy-md" type="button">Copy</button></div>
+        <p id="say"></p>
+        <p class="help" id="say-sub" style="margin-top:6px"></p>
+        <div class="row-btns" style="margin-top:8px"><button class="linkish" type="button" id="copy-gk">Copy as Gherkin instead</button><span class="status" id="copy-status" role="status"></span></div>
+      </div>
+      <p class="note" style="margin-top:16px"><span class="h">In plain terms</span>An agent treats every gap as a decision it's allowed to make. It doesn't stop to ask: it picks what looks likely, builds it, and writes tests that agree with what it built.</p>
+      <p class="note" style="margin-top:12px"><span class="h">Why a PM cares</span>A guess that ships comes back as rework, and an agent builds fast enough that most of the cost lands in review. Each line you write here is a decision you keep, rather than one you find later in a pull request.</p>
+    </section>
+  </div>
+
+  <div class="mcount" id="mcount" aria-hidden="true"></div>
+
+  <details class="model" id="model" hidden>
+    <summary>Show a model answer</summary>
+    <div class="panel" id="model-body"></div>
+  </details>
+
+  <div class="fine">
+    <p><b>How the guesses are found.</b> From the words in each part: a When with "or" in it, a role like "user", an interface word like "modal" in what they need, a "so that" that mostly repeats it, a criterion with a word like "fast" and no number, criteria that never say what must not happen, and anything left blank for the builder. Words are signs, not proof, so most guesses can be left as they are. If you later change the words an answer was about, it asks again. Every story with criteria also gets the guess that matters most: that passing the criteria makes the "so that" true.</p>
+    <p>The story joins the job story's When to the As a, I need, so that form, with acceptance criteria. Drills 2, 3 and 5 start from an earlier version of this page. The page stores and sends nothing; your work is gone when you close it, so copy what you want to keep.</p>
+  </div>
+  <p class="back"><a href="/sampleprototypes/">← Prototypes</a></p>
+</main>
+
+<script src="/userstories/stories.js"></script>
+<script>
+(function () {
+  'use strict';
+  const T = window.Stories;
+  const $ = (id) => document.getElementById(id);
+  // The guesses and drills live in /userstories/stories.js. If it didn't load (a saved copy of this page
+  // opened on its own, say), say so plainly rather than leave the panels empty.
+  if (!T) {
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.setAttribute('role', 'alert');
+    n.innerHTML = '<span class="h">The drills didn\'t load</span>This page gets its drills and guesses from a companion file, stories.js, which has to sit in the same folder. Opened on its own, it can\'t check a story.';
+    n.style.marginBottom = '24px';
+    document.querySelector('.bar').before(n);
+    return;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const DRILLS = T.drills();
+  const OWN = 'own';
+  const LABEL = Object.fromEntries(T.SECTIONS.map((s) => [s.id, s.label]));
+
+  // Each drill keeps its own work while you move between them.
+  const work = {};
+  const fresh = (id) => { const d = DRILLS.find((x) => x.id === id); return { story: d ? T.normalize(d.start) : T.blank(), left: {} }; };
+  let cur = DRILLS[0].id;
+  let W = (work[cur] = fresh(cur));
+  const drillOf = (id) => DRILLS.find((x) => x.id === id) || null;
+  const isDone = (id) => !!(work[id] && drillOf(id) && T.ready(work[id].story, work[id].left));
+
+  // ---------- practice bar ----------
+  function renderPick() {
+    $('pick').innerHTML = DRILLS.map((d) => `<option value="${d.id}">${esc(d.code)}: ${esc(d.title)} (${esc(d.domain)})${isDone(d.id) ? ' ✓' : ''}</option>`).join('') + `<option value="${OWN}">Your own story</option>`;
+    $('pick').value = cur;
+  }
+  $('pick').addEventListener('change', () => choose($('pick').value));
+  $('next').addEventListener('click', () => {
+    const i = DRILLS.findIndex((d) => d.id === cur);
+    const after = DRILLS.slice(i + 1).concat(DRILLS.slice(0, Math.max(i, 0))).find((d) => !isDone(d.id));
+    choose(after ? after.id : OWN);
+  });
+  $('restart').addEventListener('click', () => { W = work[cur] = fresh(cur); load(); });
+  function choose(id) { cur = id; W = work[id] || (work[id] = fresh(id)); load(); }
+  function renderIntro() {
+    const d = drillOf(cur);
+    $('next').hidden = !d;
+    $('restart').textContent = d ? 'Start again' : 'Clear';
+    $('intro').innerHTML = d
+      ? `<p class="note"><span class="h">${esc(d.code)} · ${esc(d.lesson)}</span>${esc(d.mission)}</p>
+         <div class="built"><span class="h">What an agent might build from this version</span><ul>${d.built.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>`
+      : '<p class="note"><span class="h">Your own story</span>Write a story from your backlog and see what a builder would have to guess.</p>';
+  }
+
+  // ---------- the story and the builder's notes ----------
+  const TEXT = ['when', 'actor', 'capability', 'value', 'measure'];
+  const LINES = ['scope', 'constraints', 'terms', 'stop'];
+  const F = Object.fromEntries(TEXT.concat(LINES, ['verb']).map((k) => [k, $('f-' + k)]));
+  F.verb.innerHTML = T.VERBS.map((v) => `<option>${v}</option>`).join('');
+  TEXT.forEach((k) => F[k].addEventListener('input', () => { W.story[k] = F[k].value; update(); }));
+  LINES.forEach((k) => F[k].addEventListener('input', () => { W.story[k] = F[k].value.split('\n'); update(); }));
+  F.verb.addEventListener('change', () => { W.story.verb = F.verb.value; update(); });
+  function setStanding(on) { W.story.standing = on; syncStanding(); update(); (on ? $('undo-standing') : F.when).focus(); }
+  $('make-standing').addEventListener('click', () => setStanding(true));
+  $('undo-standing').addEventListener('click', () => setStanding(false));
+  function syncStanding() {
+    const on = W.story.standing;
+    $('when-box').hidden = on; $('make-standing').hidden = on; $('is-standing').hidden = !on;
+  }
+  function fillFields() {
+    const s = W.story;
+    TEXT.forEach((k) => { F[k].value = s[k]; });
+    LINES.forEach((k) => { F[k].value = s[k].join('\n'); });
+    F.verb.value = s.verb;
+    syncStanding();
+    renderCrits();
+  }
+  function renderCrits() {
+    const c = W.story.criteria;
+    $('crits').innerHTML = c.map((t, i) => `
+      <div class="crit"><span class="ln">${i + 1}</span>
+        <textarea id="cr-${i}" rows="2" aria-label="Criterion ${i + 1}" placeholder="${i === 0 ? 'A paid invoice cannot be voided; the specialist is told to issue a credit note instead.' : 'Something someone could watch pass or fail'}"></textarea>
+        <button class="x" type="button" data-rm="${i}" aria-label="Remove criterion ${i + 1}">Remove</button></div>`).join('');
+    c.forEach((t, i) => { const el = $('cr-' + i); el.value = t; el.addEventListener('input', () => { W.story.criteria[i] = el.value; update(); }); });
+    $('crits').querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => {
+      W.story.criteria.splice(+b.dataset.rm, 1);
+      if (!W.story.criteria.length) W.story.criteria.push('');
+      renderCrits(); update();
+    }));
+  }
+  $('add-crit').addEventListener('click', () => { W.story.criteria.push(''); renderCrits(); growAll(); update(); $('cr-' + (W.story.criteria.length - 1)).focus(); });
+
+  // ---------- the handoff ----------
+  const items = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
+  const noEnd = (t) => String(t || '').trim().replace(/[.\s]+$/, '');
+  const article = (a) => (/^(an?|the)\s/i.test(a) ? a : (/^[aeiou]/i.test(a) ? 'an ' : 'a ') + a);
+  function storyHTML(s) {
+    const part = (t, gap) => (noEnd(t) ? esc(noEnd(t)) : `<span class="gap">[${gap}]</span>`);
+    const head = s.standing ? 'Always' : 'When ' + part(s.when, 'the event');
+    return `${head}, as ${noEnd(s.actor) ? esc(article(noEnd(s.actor))) : '<span class="gap">[a role]</span>'}, ${esc(s.verb)} ${part(s.capability, 'what they can do')}, so that ${part(s.value, 'what changes')}.`;
+  }
+  function guessHTML(g) {
+    const key = g.id === 'criteria-value';
+    const fix = key ? 'Review the criteria' : 'Fix';
+    return `<div class="guess${key ? ' key' : ''}"><p><b>${key ? 'The builder will assume' : 'The builder will guess'}</b> ${esc(g.text)}</p>
+      <div class="acts">${g.act === 'standing' ? '<button class="linkish" type="button" data-standing>Make it a standing rule</button>' : ''}
+        <button class="linkish" type="button" data-fix="${esc(g.id)}">${fix}</button>
+        ${g.leave ? `<button class="linkish" type="button" data-leave="${esc(g.id)}">${esc(g.leave)}</button>` : ''}</div></div>`;
+  }
+  // The brief, section by section. With `gs`, each section carries its open guesses.
+  function briefHTML(s, gs) {
+    const at = (part) => (gs ? gs.filter((g) => g.part === part).map(guessHTML).join('') : '');
+    const list = (part, title, empty) => {
+      const l = items(s[part]);
+      return `<div class="sec"><span class="k">${esc(title)}</span>${l.length ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">${esc(empty)}</p>`}${at(part)}</div>`;
+    };
+    return `<div class="sec"><span class="k">Story</span><p class="story">${storyHTML(s)}</p>
+        ${s.standing ? '<p class="meta"><b>Standing rule:</b> holds all the time.</p>' : ''}
+        ${noEnd(s.measure) ? `<p class="meta"><b>Measure:</b> ${esc(noEnd(s.measure))}</p>` : ''}
+        ${['when', 'actor', 'capability', 'value'].map(at).join('')}</div>
+      ${list('criteria', 'Done when: each one is a test', 'No criteria yet.')}
+      ${list('scope', 'Not in this story', 'Nothing ruled out.')}
+      ${list('constraints', "Use and don't touch", 'No constraints given.')}
+      ${list('terms', 'Terms', 'No terms defined.')}
+      ${list('stop', 'Stop and ask when', 'Nothing to stop for.')}
+      <div class="sec"><span class="k">Bring back</span><p class="fixed">${esc(T.BRING_BACK)}</p></div>`;
+  }
+  function renderHandoff() {
+    const gs = T.open(W.story, W.left);
+    const n = gs.length;
+    const d = drillOf(cur);
+    $('count').innerHTML = n
+      ? `<span class="n short">${n}</span><span class="t">${n === 1 ? 'thing the builder would have to guess' : 'things the builder would have to guess'}</span>`
+      : `<span class="n clear">0</span><span class="t">Nothing left to guess. Ready to hand off${d ? '; compare with the model answer below' : ''}.</span>`;
+    $('mcount').innerHTML = `<span><b class="${n ? 'short' : 'clear'}">${n}</b>${n === 1 ? 'guess' : 'guesses'} left</span><button class="btn ghost" type="button" id="to-handoff" tabindex="-1">See the handoff</button>`;
+    $('to-handoff').addEventListener('click', () => $('h-handoff').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    const ways = T.splitFor(W.story).filter((p) => gs.some((g) => g.act === 'split'));
+    $('split').innerHTML = ways.length
+      ? `<div class="split"><span class="h">This may be more than one story</span>${ways.map((p) => `<p><b>${esc(p.name)}.</b> ${esc(p.how)}</p>`).join('')}
+          <details class="allways"><summary>Other ways to split</summary><ul>${T.PATTERNS.filter((p) => !ways.includes(p)).map((p) => `<li><b>${esc(p.name)}.</b> ${esc(p.how)}</li>`).join('')}</ul></details></div>`
+      : '';
+    $('brief').innerHTML = briefHTML(W.story, gs);
+    const cnt = (k) => items(W.story[k]).length;
+    const parts = [[cnt('criteria'), 'test', 'tests'], [cnt('scope'), 'limit', 'limits'], [cnt('constraints'), 'constraint', 'constraints'], [cnt('terms'), 'term', 'terms'], [cnt('stop'), 'reason to stop', 'reasons to stop']]
+      .filter(([k]) => k).map(([k, one, many]) => k + ' ' + (k === 1 ? one : many));
+    $('say').innerHTML = storyHTML(W.story);
+    $('say-sub').textContent = (parts.length ? 'With ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. ' : 'Nothing for the builder yet. ') + (n ? (n === 1 ? 'One guess left.' : n + ' guesses left.') : 'Nothing left to guess.');
+    $('brief').querySelectorAll('[data-leave]').forEach((b) => b.addEventListener('click', () => { W.left = T.leave(W.story, W.left, b.dataset.leave); update(); }));
+    $('brief').querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', () => fix(gs.find((g) => g.id === b.dataset.fix))));
+    $('brief').querySelectorAll('[data-standing]').forEach((b) => b.addEventListener('click', () => setStanding(true)));
+  }
+  function fix(g) {
+    if (!g) return;
+    let el;
+    if (g.part === 'criteria') {
+      const m = /^criteria-subjective:(\d+)/.exec(g.id);
+      el = m ? $('cr-' + m[1]) : $('cr-0');
+    } else if (g.id === 'value-measure') el = F.measure;
+    else if (g.part === 'when' && W.story.standing) el = $('undo-standing');
+    else el = F[g.part];
+    if (el) { el.focus(); if (el.select && el.value === '') el.select(); }
+  }
+
+  // ---------- model answer ----------
+  function renderModel() {
+    const d = drillOf(cur);
+    $('model').hidden = !d;
+    if (!d) { $('model').open = false; return; }
+    $('model-body').innerHTML = `<h3>What it does</h3><ul class="points">${d.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      <p class="help" style="margin-bottom:6px">One good way to write it, not the only one.</p>${briefHTML(d.model, null)}`;
+  }
+
+  // ---------- copy ----------
+  function copyText(text, what) {
+    const say = (m) => { $('copy-status').textContent = m; setTimeout(() => { $('copy-status').textContent = ''; }, 2400); };
+    const fallback = () => {
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove(); say(ok ? what + ' copied.' : 'Copying is blocked here. Select the handoff and copy it yourself.');
+    };
+    try { navigator.clipboard.writeText(text).then(() => say(what + ' copied.'), fallback); } catch (e) { fallback(); }
+  }
+  $('copy-md').addEventListener('click', () => copyText(T.handoff(W.story), 'The handoff'));
+  // Copy sits beside the heading, as on the finance page's "Say it to your CFO".
+  $('copy-gk').addEventListener('click', () => copyText(T.gherkin(W.story), 'The Gherkin'));
+
+  // Text boxes grow with what is typed, so nothing hides behind a scroll.
+  const grow = (el) => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
+  const growAll = () => document.querySelectorAll('.work textarea').forEach(grow);
+  document.querySelector('.work').addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
+
+  // ---------- everything that follows the story ----------
+  let wasDone = isDone(cur);
+  function update() {
+    renderHandoff();
+    const done = isDone(cur);
+    if (done !== wasDone) { wasDone = done; renderPick(); }
+  }
+  function load() { renderPick(); renderIntro(); fillFields(); renderModel(); wasDone = isDone(cur); renderHandoff(); growAll(); }
+  load();
+})();
+</script>
+</body>
+</html>
