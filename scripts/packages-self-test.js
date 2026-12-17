@@ -61,6 +61,9 @@ ok(smj.every((c) => atLeast(c.version, "1.2.2")), "every source-map-js at 1.2.2 
 // Flagged critical in 2026-12, in the development tools alone (OKF-TOGAF#284).
 const spawn = copies("cross-spawn");
 ok(spawn.every((c) => atLeast(c.version, "7.1.1")), "every cross-spawn, where present, at 7.1.1 or later", spawn.map((c) => c.version).join(" ") || "absent");
+// Its makers' advisory of 2026-12-06 closes at 4.3.3; the code checker alone brings it (OKF-TOGAF#284).
+const yaml = copies("js-yaml");
+ok(yaml.every((c) => atLeast(c.version, "4.3.3")), "every js-yaml, where present, at 4.3.3 or later", yaml.map((c) => c.version).join(" ") || "absent");
 
 // postcss, and the override that holds it
 const pcss = copies("postcss");
