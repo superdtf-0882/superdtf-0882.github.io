@@ -1,0 +1,9 @@
+{
+  "project": "superdtf-0882-github-io",
+  "rootDirectory": ".",
+  "nodeVersion": "24.x",
+  "domains": ["davidfacer.com", "www.davidfacer.com"],
+  "environmentNames": ["OPENAI_API_KEY", "VERCEL_GIT_COMMIT_MESSAGE"],
+  "readByTestsOnly": ["OPENAI_API_KEY"],
+  "notShown": ["the production branch", "the linked repository", "the login in front of previews"]
+}
