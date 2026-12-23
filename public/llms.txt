@@ -10,7 +10,7 @@ readable text, except where marked CARRIED, which means the page itself
 delivers nothing to a reader without a browser and the substance is
 given here instead.
 
-WRITTEN BY HAND on 2026-09-12, last revised 2026-11-16. It is not
+WRITTEN BY HAND on 2026-09-12, last revised 2026-12-23. It is not
 generated from anything, so it can go stale. If a line here disagrees with the page it describes, the
 page is right.
 
@@ -27,8 +27,9 @@ page is right.
 
 /sampleprototypes/
   Index page describing the working prototypes. Serves its own text.
-  Three are on this domain, the user story tool, the finance tool and
-  the assessment below; the fourth is on a separate subdomain:
+  Four are on this domain, the user story tool, the finance tool, the
+  duck blind configurator and the assessment below; the fifth is on a
+  separate subdomain:
 
   https://prototypes.davidfacer.com/dinotherapy
     Dinosaur Comics Therapy. A small interactive piece.
@@ -61,6 +62,18 @@ page is right.
   the visitor's own inputs, so a reader that does not execute
   JavaScript gets the explanations without the figures. Free to use;
   it stores and sends nothing.
+
+/duckblind/
+  Duck Blind Configurator. A configurator for a custom steel pit duck
+  blind: six questions, and a 3D model, three dimensioned drawings and
+  a parts list redraw. The questions are how many hunters, how many
+  dogs, the plan shape, the shelves, the gun racks, and stairs or a
+  ladder. The result can be saved as a PDF sheet, copied as text, or
+  shared as a link. A concept, not for fabrication: its sizing rules
+  come from one custom design and have not been engineered. The model,
+  the drawings and the list are made in the browser, so a reader that
+  does not execute JavaScript gets the questions without them. Free to
+  use; it stores and sends nothing.
 
 /complexity-sovereignty-assessment/
   CARRIED — this page is a client-rendered application. It returns an

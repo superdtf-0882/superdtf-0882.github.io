@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duck Blind Configurator — David Facer</title>
+<meta name="description" content="A configurator for a custom steel pit duck blind: six questions, and a 3D model, three dimensioned drawings and a parts list redraw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A0C10' stroke='%23B8924A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23B8924A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: davidfacer.com's dark stage, as Finance for Product Managers and User Stories. Six questions in a
+   column that stays in view; beside it the model you can turn, the three drawings, and the parts list with its PDF sheet. */
+:root {
+  /* davidfacer.com tokens (sampleprototypes/index.html) */
+  --ink: #0A0C10;
+  --panel: #14171D;
+  --panel-2: #191D24;
+  --hairline: #232730;
+  --paper: #ECEEF1;
+  --smoke: #C9CDD3;
+  --dim: #868C97;
+  --brass: #B8924A;
+  --brass-soft: rgba(184, 146, 74, 0.14);
+  --clear: #82B894;
+  --clear-soft: rgba(130, 184, 148, 0.14);
+  --display: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 35%, #11141A 0%, #07080B 100%) fixed, var(--ink);
+  color: var(--smoke);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.name {
+  position: absolute; top: 20px; left: 20px;
+  z-index: 3; color: var(--dim); font-size: 13px; letter-spacing: 0.04em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; border-radius: 6px; padding: 4px 6px;
+}
+.name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--brass); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--brass); }
+.name:hover { color: var(--paper); }
+
+main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding-block: 96px 80px; }
+.eyebrow { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.18em; color: var(--dim); margin: 0 0 14px; }
+h1 { font: 500 clamp(30px, 5vw, 42px)/1.15 var(--display); color: var(--paper); margin: 0 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+.lead { max-width: 66ch; margin: 0 0 36px; color: var(--smoke); font-size: 16px; }
+h2 { font: 500 24px/1.25 var(--display); color: var(--paper); margin: 0; text-wrap: balance; }
+h3 { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin: 0 0 10px; }
+p { margin: 0; }
+a { color: var(--brass); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.work { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 24px; min-width: 0; }
+.stage { display: grid; gap: 22px; min-width: 0; }
+
+/* The six questions */
+.controls { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 8px 22px 20px; }
+.q { padding: 16px 0; border-bottom: 1px solid var(--hairline); }
+.q:last-of-type { border-bottom: 0; }
+.q h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.q h3 span { text-transform: none; letter-spacing: 0; font: 400 12px var(--sans); color: var(--dim); }
+.hint { font-size: 12.5px; color: var(--dim); margin-top: 8px; line-height: 1.45; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg + .seg { margin-top: 6px; }
+.seg button { flex: 1 1 auto; min-height: 36px; padding: 6px 10px; font-size: 13px; background: transparent; color: var(--smoke); border: 1px solid var(--hairline); border-radius: 8px; cursor: pointer; }
+.seg button:hover { border-color: var(--dim); }
+.seg button[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass); color: var(--paper); }
+.stepper { display: flex; align-items: center; gap: 14px; }
+.stepper button { width: 40px; height: 40px; border: 1px solid var(--hairline); background: transparent; border-radius: 8px; font-size: 20px; line-height: 1; cursor: pointer; }
+.stepper button:hover:not(:disabled) { border-color: var(--dim); }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { font: 500 34px/1 var(--display); color: var(--paper); min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.range { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--dim); }
+.range input { flex: 1; min-width: 0; accent-color: var(--brass); }
+.range output { font: 13px var(--mono); color: var(--paper); min-width: 30px; text-align: right; }
+.btn { font: 500 13px var(--sans); color: var(--ink); background: var(--brass); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--brass); border: 1px solid rgba(184,146,74,0.45); padding: 6px 11px; font-size: 12.5px; }
+.code { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--hairline); display: grid; gap: 10px; }
+.code code { font: 13px var(--mono); color: var(--paper); word-break: break-all; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.said { font-size: 12.5px; color: var(--dim); min-height: 1.2em; }
+
+/* The model */
+.viewer-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; margin-bottom: 14px; }
+.viewer-head p { font-size: 13px; color: var(--dim); }
+.tools { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 12px; }
+.tools .seg { flex-wrap: nowrap; }
+.tools .seg button { min-height: 32px; padding: 4px 11px; font-size: 12.5px; flex: 0 0 auto; }
+.tools .seg + .seg { margin-top: 0; }
+.tools .spacer { flex: 1; }
+#view3d { display: block; width: 100%; aspect-ratio: 16 / 9.5; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--hairline); touch-action: pan-y; cursor: grab; }
+#view3d:active { cursor: grabbing; }
+.no3d { padding: 28px; border: 1px dashed var(--hairline); border-radius: 12px; color: var(--dim); font-size: 14px; }
+.chain { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; margin-top: 16px; }
+.chain div { padding: 12px 14px; min-width: 0; }
+.chain div + div { border-left: 1px solid var(--hairline); }
+.chain b { display: block; font: 500 22px/1.2 var(--display); color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chain span { font-size: 12px; color: var(--dim); line-height: 1.35; display: block; }
+
+/* The drawings */
+.figure { margin: 0; padding: 20px 0; border-top: 1px solid var(--hairline); }
+.figure:first-of-type { border-top: 0; padding-top: 6px; }
+.figure:last-of-type { padding-bottom: 0; }
+.scroll { overflow-x: auto; }
+.figure svg { display: block; width: 100%; min-width: 640px; height: auto; max-height: 520px; }
+.figure.side svg { min-width: 0; max-width: 470px; max-height: none; }
+.figure svg text { font-family: var(--mono); }
+figcaption { font-size: 13px; color: var(--dim); margin-top: 10px; max-width: 72ch; }
+figcaption b { color: var(--smoke); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--dim); margin-top: 10px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--smoke); margin-right: 6px; vertical-align: -2px; border-radius: 2px; }
+
+/* The list */
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+td { padding: 8px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.qty { font: 13px var(--mono); color: var(--paper); width: 52px; white-space: nowrap; padding-right: 10px; }
+td b { color: var(--paper); font-weight: 500; }
+td small { color: var(--dim); display: block; font-size: 12.5px; line-height: 1.45; }
+ul.notes { margin: 0 0 16px; padding-left: 18px; font-size: 13.5px; display: grid; gap: 8px; }
+.note { border-left: 2px solid var(--brass); padding: 2px 0 2px 14px; color: var(--smoke); font-size: 13.5px; margin-bottom: 16px; }
+
+@media (max-width: 900px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .controls { position: static; max-height: none; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  #view3d { aspect-ratio: 4 / 3; }
+  .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chain div + div { border-left: 0; }
+  .chain div:nth-child(even) { border-left: 1px solid var(--hairline); }
+  .chain div:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+  .chain div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .panel { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+<a class="name" href="https://davidfacer.com/">David Facer</a>
+<main>
+  <p class="eyebrow">Prototype · Draw it before anyone cuts steel</p>
+  <h1>Duck Blind Configurator</h1>
+  <p class="lead">Steel pit blinds are sold in a few fixed lengths. This one is drawn to order: answer six questions, and the model, the three drawings and the parts list redraw. The sizing rules come from one custom design and have not been engineered.</p>
+
+  <div class="work">
+    <section class="panel controls" aria-label="The six questions">
+      <div class="q">
+        <h3>Hunters <span>one seat each</span></h3>
+        <div class="stepper">
+          <button type="button" id="people-minus" aria-label="One fewer hunter">&minus;</button>
+          <output id="people-out" aria-live="polite">8</output>
+          <button type="button" id="people-plus" aria-label="One more hunter">+</button>
+        </div>
+      </div>
+      <div class="q">
+        <h3>Dogs</h3>
+        <div class="seg" data-key="dogs"><button type="button" data-v="0">None</button><button type="button" data-v="1">One</button><button type="button" data-v="2">Two</button></div>
+        <p class="hint" id="dog-hint"></p>
+      </div>
+      <div class="q">
+        <h3>Plan shape</h3>
+        <div class="seg" data-key="shape"><button type="button" data-v="straight">Straight</button><button type="button" data-v="v">Open V</button><button type="button" data-v="double">Double V</button></div>
+        <div class="range" id="sweep-row"><label for="sweep">Sweep</label><input type="range" id="sweep" min="5" max="25" step="1" value="10"><output id="sweep-out">10°</output></div>
+        <p class="hint" id="shape-hint"></p>
+      </div>
+      <div class="q">
+        <h3>Shelves</h3>
+        <div class="seg" data-key="popouts"><button type="button" data-v="none">None</button><button type="button" data-v="front">Front</button><button type="button" data-v="both">Front + back</button></div>
+      </div>
+      <div class="q">
+        <h3>Gun racks</h3>
+        <div class="seg" data-key="racks"><button type="button" data-v="false">None</button><button type="button" data-v="true">One per seat</button></div>
+      </div>
+      <div class="q">
+        <h3>Entry</h3>
+        <div class="seg" data-key="entry"><button type="button" data-v="stairs">Outboard stairs</button><button type="button" data-v="ladder">Ladder</button></div>
+        <p class="hint" id="entry-hint"></p>
+      </div>
+      <div class="code">
+        <div><h3>This configuration</h3><code id="code"></code></div>
+        <div class="row"><button type="button" class="btn ghost" id="copy-link">Copy link</button><button type="button" class="btn ghost" id="reset">Reference design</button></div>
+        <p class="said" id="said-link" role="status"></p>
+      </div>
+    </section>
+
+    <div class="stage">
+      <section class="panel" aria-labelledby="headline">
+        <div class="viewer-head"><h2 id="headline"></h2><p id="drag-hint">Drag to turn. Arrow keys work too.</p></div>
+        <div class="tools">
+          <div class="seg" id="views" role="group" aria-label="View"><button type="button" data-view="iso">3D</button><button type="button" data-view="top">Top</button><button type="button" data-view="front">Front</button><button type="button" data-view="back">Back</button><button type="button" data-view="end">End</button></div>
+          <div class="seg" role="group" aria-label="Show"><button type="button" id="t-ground" aria-pressed="true">Ground</button><button type="button" id="t-cut" aria-pressed="false">Cut away front</button></div>
+          <span class="spacer"></span>
+          <div class="seg" role="group" aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div>
+        </div>
+        <canvas id="view3d" tabindex="0" role="img" aria-label="Three-dimensional model of the configured blind"></canvas>
+        <div class="chain" id="stats"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-draw">
+        <h2 id="h-draw">Drawings</h2>
+        <figure class="figure">
+          <div class="scroll"><svg id="plan" role="img" aria-label="Plan drawing with dimensions"></svg></div>
+          <div class="legend">
+            <span><i style="background:var(--clear-soft);border-color:var(--clear)"></i>Seat</span>
+            <span><i style="background:var(--brass-soft);border-color:var(--brass)"></i>Shelf</span>
+            <span><i style="background:rgba(255,255,255,0.07)"></i>Stairwell or dog box</span>
+            <span><i style="border-style:dashed"></i>Buried base flange, with buttresses across it</span>
+          </div>
+          <figcaption id="plan-cap"></figcaption>
+        </figure>
+        <figure class="figure">
+          <div class="scroll"><svg id="front" role="img" aria-label="Front elevation with dimensions"></svg></div>
+          <figcaption id="front-cap"></figcaption>
+        </figure>
+        <figure class="figure side">
+          <svg id="side" role="img" aria-label="Section through one section of the blind with dimensions"></svg>
+          <figcaption id="side-cap"></figcaption>
+        </figure>
+      </section>
+
+      <section class="panel">
+        <div class="cols">
+          <div><h3>Component list</h3><table id="parts"></table></div>
+          <div><h3>Sizing notes</h3><ul class="notes" id="notes"></ul>
+            <p class="note">Concept only. Steel thickness, welds, coating and whether the ground will hold it down are a fabricator's and an engineer's to say.</p>
+            <div class="row"><button type="button" class="btn" id="pdf">Download PDF</button><button type="button" class="btn ghost" id="copy">Copy spec as text</button></div>
+            <p class="said" id="said-copy" role="status" style="margin-top:8px"></p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="/duckblind/blind.js"></script>
+<script src="/duckblind/sheets.js"></script>
+<script>
+(function () {
+  'use strict';
+  const B = window.Blind, S = window.BlindSheets, R = B.R;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let state = B.normalize({});
+  let model = null, spec = null;
+
+  // ---------- the three drawings, from sheets.js ----------
+  function drawing(id, capId, lead, d) {
+    const out = S.svg(d, 'screen'), el = $(id);
+    el.setAttribute('viewBox', out.viewBox); el.innerHTML = out.html;
+    $(capId).innerHTML = '<b>' + lead + '</b> ' + esc(d.caption);
+  }
+
+  // ---------- the model in three dimensions ----------
+  const MAT = {
+    steel: [0.60, 0.64, 0.69], plate: [0.40, 0.43, 0.48], floor: [0.27, 0.30, 0.34], butt: [0.74, 0.77, 0.81], shelf: [0.74, 0.58, 0.29],
+    seat: [0.51, 0.72, 0.58], rack: [0.83, 0.51, 0.42], box: [0.46, 0.51, 0.57], tread: [0.80, 0.82, 0.85], ladder: [0.79, 0.66, 0.37]
+  };
+  const VIEWS = { iso: [28, 32], top: [180, 89.5], front: [0, 4], back: [180, 4], end: [90, 4] };
+  const cam = { az: VIEWS.iso[0], el: VIEWS.iso[1], zoom: 1, ground: true, cut: false };
+  const view = (function () {
+    const canvas = $('view3d');
+    let gl = null;
+    try { gl = canvas.getContext('webgl', { antialias: true, stencil: true, alpha: false }); } catch (e) { gl = null; }
+    if (!gl) {
+      const p = document.createElement('p'); p.className = 'no3d';
+      p.textContent = 'This browser will not draw the 3D model. The three drawings below show the same blind.';
+      canvas.replaceWith(p); $('drag-hint').hidden = true; document.querySelector('.tools').hidden = true;
+      return { set() {}, draw() {} };
+    }
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec3 aP; attribute vec3 aN; attribute vec4 aC; uniform mat4 uM; varying vec3 vN; varying vec4 vC; void main(){ vN = aN; vC = aC; gl_Position = uM * vec4(aP, 1.0); }'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; uniform vec3 uL; uniform float uLit; varying vec3 vN; varying vec4 vC; void main(){ float d = abs(dot(normalize(vN + vec3(0.0001)), uL)); gl_FragColor = vec4(vC.rgb * mix(1.0, 0.42 + 0.62 * d, uLit), vC.a); }'));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const loc = { P: gl.getAttribLocation(prog, 'aP'), N: gl.getAttribLocation(prog, 'aN'), C: gl.getAttribLocation(prog, 'aC'), M: gl.getUniformLocation(prog, 'uM'), L: gl.getUniformLocation(prog, 'uL'), Lit: gl.getUniformLocation(prog, 'uLit') };
+    const buf = { tri: gl.createBuffer(), line: gl.createBuffer(), open: gl.createBuffer(), ground: gl.createBuffer() };
+    const count = { tri: 0, line: 0, open: 0, ground: 0 };
+    let radius = 100, pending = false;
+
+    function fill(name, data) { gl.bindBuffer(gl.ARRAY_BUFFER, buf[name]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); count[name] = data.length / 10; }
+    function bind(name) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf[name]);
+      gl.enableVertexAttribArray(loc.P); gl.vertexAttribPointer(loc.P, 3, gl.FLOAT, false, 40, 0);
+      gl.enableVertexAttribArray(loc.N); gl.vertexAttribPointer(loc.N, 3, gl.FLOAT, false, 40, 12);
+      gl.enableVertexAttribArray(loc.C); gl.vertexAttribPointer(loc.C, 4, gl.FLOAT, false, 40, 24);
+    }
+    // Plan x stays x; height becomes y; the front of the blind points along -z.
+    function set(m, faces, openings) {
+      const b = m.bbox, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, cz = R.DEPTH / 2;
+      const G = (p) => [p[0] - cx, p[2] - cz, -(p[1] - cy)];
+      radius = 0.5 * Math.hypot(b.x1 - b.x0, b.y1 - b.y0, R.DEPTH);
+      const tri = [], line = [], edge = [0.93, 0.94, 0.96, 0.5];
+      faces.forEach((f) => {
+        if (cam.cut && f.tag === 'front') return;
+        const p = f.pts.map(G), c = MAT[f.mat] || MAT.steel;
+        const u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+        for (let i = 1; i < p.length - 1; i++) [p[0], p[i], p[i + 1]].forEach((q) => tri.push(q[0], q[1], q[2], n[0] / nl, n[1] / nl, n[2] / nl, c[0], c[1], c[2], 1));
+        for (let i = 0; i < p.length; i++) [p[i], p[(i + 1) % p.length]].forEach((q) => line.push(q[0], q[1], q[2], 0, 0, 0, edge[0], edge[1], edge[2], edge[3]));
+      });
+      fill('tri', tri); fill('line', line);
+      const open = [], top = R.DEPTH;
+      openings.forEach((poly) => { const p = poly.map((q) => G([q[0], q[1], top])); for (let i = 1; i < p.length - 1; i++) [p[0], p[i], p[i + 1]].forEach((q) => open.push(q[0], q[1], q[2], 0, 1, 0, 0, 0, 0, 1)); });
+      fill('open', open);
+      const e = 60, gc = [0.17, 0.21, 0.16, 0.78];
+      const gq = [[b.x0 - e, b.y0 - e], [b.x1 + e, b.y0 - e], [b.x1 + e, b.y1 + e], [b.x0 - e, b.y1 + e]].map((q) => G([q[0], q[1], top]));
+      const ground = []; [gq[0], gq[1], gq[2], gq[0], gq[2], gq[3]].forEach((q) => ground.push(q[0], q[1], q[2], 0, 1, 0, gc[0], gc[1], gc[2], gc[3]));
+      fill('ground', ground);
+      draw();
+    }
+    function matrix(aspect) {
+      const fovY = (30 * Math.PI) / 180, t = Math.tan(fovY / 2);
+      const fit = Math.min(fovY, 2 * Math.atan(t * aspect));
+      const dist = (radius / Math.sin(fit / 2)) * 0.8 / cam.zoom;
+      const az = (cam.az * Math.PI) / 180, el = (cam.el * Math.PI) / 180;
+      const eye = [dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), -dist * Math.cos(el) * Math.cos(az)];
+      const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const f = norm([-eye[0], -eye[1], -eye[2]]), s = norm(cross(f, [0, 1, 0])), u = cross(s, f);
+      const near = Math.max(1, dist - radius * 1.6), far = dist + radius * 3;
+      const V = [s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1];
+      const Pm = [1 / (t * aspect), 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0];
+      const M = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let x = 0; for (let i = 0; i < 4; i++) x += Pm[i * 4 + r] * V[c * 4 + i]; M[c * 4 + r] = x; }
+      return M;
+    }
+    function render() {
+      pending = false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0.098, 0.114, 0.141, 1); gl.clearStencil(0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      gl.uniformMatrix4fv(loc.M, false, matrix(w / h));
+      gl.uniform3f(loc.L, 0.36, 0.82, -0.44);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+      gl.uniform1f(loc.Lit, 1); bind('tri'); gl.drawArrays(gl.TRIANGLES, 0, count.tri);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(loc.Lit, 0); bind('line'); gl.drawArrays(gl.LINES, 0, count.line);
+      if (cam.ground) {
+        // Mark where the ground is open, then lay the ground everywhere else, so buried steel shows through it faintly.
+        gl.enable(gl.STENCIL_TEST); gl.colorMask(false, false, false, false); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+        gl.stencilFunc(gl.ALWAYS, 1, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+        bind('open'); gl.drawArrays(gl.TRIANGLES, 0, count.open);
+        gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST);
+        gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        bind('ground'); gl.drawArrays(gl.TRIANGLES, 0, count.ground);
+        gl.depthMask(true); gl.disable(gl.STENCIL_TEST);
+      }
+    }
+    function draw() { if (!pending) { pending = true; requestAnimationFrame(render); } }
+
+    // Turning: drag with a mouse or pen in both directions; a finger turns it sideways and still scrolls the page.
+    const held = new Map();
+    let pinch = 0;
+    canvas.addEventListener('pointerdown', (e) => { held.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ } });
+    canvas.addEventListener('pointermove', (e) => {
+      const was = held.get(e.pointerId); if (!was) return;
+      held.set(e.pointerId, [e.clientX, e.clientY]);
+      if (held.size === 2) {
+        const [a, b] = [...held.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch) cam.zoom = Math.min(4, Math.max(0.6, cam.zoom * (d / pinch)));
+        pinch = d;
+      } else {
+        cam.az -= (e.clientX - was[0]) * 0.4;
+        if (e.pointerType !== 'touch') cam.el = Math.min(89.5, Math.max(2, cam.el + (e.clientY - was[1]) * 0.3));
+      }
+      syncViews(); draw();
+    });
+    const drop = (e) => { held.delete(e.pointerId); pinch = 0; };
+    canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+    canvas.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft') cam.az += 6; else if (k === 'ArrowRight') cam.az -= 6;
+      else if (k === 'ArrowUp') cam.el = Math.min(89.5, cam.el + 5); else if (k === 'ArrowDown') cam.el = Math.max(2, cam.el - 5);
+      else if (k === '+' || k === '=') cam.zoom = Math.min(4, cam.zoom * 1.2); else if (k === '-') cam.zoom = Math.max(0.6, cam.zoom / 1.2);
+      else return;
+      e.preventDefault(); syncViews(); draw();
+    });
+    canvas.addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); cam.zoom = Math.min(4, Math.max(0.6, cam.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); draw(); }, { passive: false });
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(canvas); else window.addEventListener('resize', draw);
+    return { set, draw };
+  })();
+
+  function syncViews() {
+    document.querySelectorAll('#views button').forEach((btn) => { const v = VIEWS[btn.dataset.view]; btn.setAttribute('aria-pressed', String(Math.abs(cam.az - v[0]) < 0.01 && Math.abs(cam.el - v[1]) < 0.01)); });
+  }
+  $('views').addEventListener('click', (e) => { const btn = e.target.closest('button'); if (!btn) return; const v = VIEWS[btn.dataset.view]; cam.az = v[0]; cam.el = v[1]; cam.zoom = 1; syncViews(); view.draw(); });
+  $('t-ground').addEventListener('click', (e) => { cam.ground = !cam.ground; e.currentTarget.setAttribute('aria-pressed', String(cam.ground)); view.draw(); });
+  $('t-cut').addEventListener('click', (e) => { cam.cut = !cam.cut; e.currentTarget.setAttribute('aria-pressed', String(cam.cut)); view.set(model, B.solids(model), B.openings(model)); });
+  $('zoom-in').addEventListener('click', () => { cam.zoom = Math.min(4, cam.zoom * 1.25); view.draw(); });
+  $('zoom-out').addEventListener('click', () => { cam.zoom = Math.max(0.6, cam.zoom / 1.25); view.draw(); });
+
+  // ---------- everything that follows the six answers ----------
+  function render() {
+    state = B.normalize(state);
+    model = B.compute(state); spec = B.describe(model);
+    const code = B.encode(state), min = Math.max(B.LIMITS.people[0], B.LIMITS.minPeople[state.shape]);
+    $('headline').textContent = spec.headline;
+    $('people-out').textContent = state.people;
+    $('people-minus').disabled = state.people <= min; $('people-plus').disabled = state.people >= B.LIMITS.people[1];
+    $('sweep').value = state.sweep; $('sweep-out').textContent = state.sweep + '°';
+    $('sweep-row').style.display = state.shape === 'straight' ? 'none' : 'flex';
+    $('shape-hint').textContent = {
+      straight: 'One straight box. Everyone faces the same way.',
+      v: 'Two wings bent at the middle, each swept back ' + state.sweep + '°. Each faces a little toward its own side.',
+      double: 'A straight centre with a wing swept back ' + state.sweep + '° on each side. It needs three hunters or more.'
+    }[state.shape];
+    $('dog-hint').textContent = ['No dog box.', 'A 24" square open-top box at grade on the left end, closed to the blind.', 'One box for both: 24" by 48", across the whole left end.'][state.dogs];
+    $('entry-hint').textContent = state.entry === 'stairs' ? 'A 24" stairwell off the right end, flush with the front wall.' : 'A ladder on the right end wall, inside the blind.';
+    document.querySelectorAll('.controls .seg').forEach((seg) => seg.querySelectorAll('button').forEach((btn) => btn.setAttribute('aria-pressed', String(String(state[seg.dataset.key]) === btn.dataset.v))));
+    $('code').textContent = code;
+    $('stats').innerHTML = spec.stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+    $('parts').innerHTML = spec.parts.map(([q, n, t]) => `<tr><td class="qty">${esc(q)}</td><td><b>${esc(n)}</b><small>${esc(t)}</small></td></tr>`).join('');
+    $('notes').innerHTML = spec.notes.map((t) => `<li>${esc(t)}</li>`).join('');
+    drawing('plan', 'plan-cap', 'Top.', S.plan(model)); drawing('front', 'front-cap', 'Front.', S.front(model)); drawing('side', 'side-cap', 'Side.', S.side(model));
+    view.set(model, B.solids(model), B.openings(model));
+    try { if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code); } catch (e) { /* the link still copies */ }
+  }
+
+  function say(id, text) { const el = $(id); el.textContent = text; clearTimeout(el._t); el._t = setTimeout(() => { el.textContent = ''; }, 4000); }
+  function copyText(text, id, what) {
+    const fallback = () => {
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove(); say(id, ok ? what + ' copied.' : 'Copying is blocked here. Select it and copy it yourself.');
+    };
+    try { navigator.clipboard.writeText(text).then(() => say(id, what + ' copied.'), fallback); } catch (e) { fallback(); }
+  }
+
+  function save(name, file) {
+    const url = URL.createObjectURL(new Blob([file], { type: 'application/pdf' })), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+
+  function start() {
+    const fromLink = B.decode(location.hash);
+    if (fromLink) state = fromLink;
+    document.querySelectorAll('.controls .seg').forEach((seg) => seg.addEventListener('click', (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const key = seg.dataset.key, v = btn.dataset.v;
+      state[key] = key === 'dogs' ? Number(v) : v === 'true' ? true : v === 'false' ? false : v;
+      render();
+    }));
+    $('people-minus').addEventListener('click', () => { state.people -= 1; render(); });
+    $('people-plus').addEventListener('click', () => { state.people += 1; render(); });
+    $('sweep').addEventListener('input', (e) => { state.sweep = Number(e.target.value); render(); });
+    $('reset').addEventListener('click', () => { state = B.normalize({}); render(); say('said-link', 'The 8-seat open V it started from.'); });
+    $('copy').addEventListener('click', () => copyText(spec.text, 'said-copy', 'The spec'));
+    $('pdf').addEventListener('click', () => {
+      // Two pages: the plan and front elevation, then the section, the notes and the component list.
+      const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const file = S.bytes(S.pdf(model, spec, { date })), name = S.filename(model);
+      Promise.resolve().then(() => save(name, file)).then(() => say('said-copy', name + ' is on its way.'), () => say('said-copy', 'The PDF could not be saved here.'));
+    });
+    $('copy-link').addEventListener('click', () => copyText(location.href.split('#')[0] + '#' + B.encode(state), 'said-link', 'The link'));
+    window.addEventListener('hashchange', () => { const s = B.decode(location.hash); if (s && B.encode(s) !== B.encode(state)) { state = s; render(); } });
+    syncViews(); render();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
