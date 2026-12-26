@@ -26,6 +26,9 @@
   // What the builder does at a stop condition, said once under every handoff's stop conditions.
   const STOP_PROTOCOL = 'On meeting any of these, or anything this handoff doesn\'t settle: stop, say which condition you met, set out the options you see, and wait for an answer.';
 
+  // When the product manager says the builder may decide everything in the story, only what falls outside it is a stop.
+  const STOP_OUTSIDE = 'If anything falls outside this story: stop, say what it is, set out the options you see, and wait for an answer.';
+
   // ---------- word lists, kept short and specific ----------
   // A list word only ever raises a guess; the product manager decides whether it applies.
   const GENERIC_ACTOR = /^(?:an?\s+|the\s+|any\s+|end\s+)?(?:users?|customers?|admins?|administrators?|someone|anyone|people|persons?|clients?|employees?|system|the system|stakeholders?)$/i;
@@ -45,6 +48,8 @@
   const FAILURE_WORDS = /\b(cannot|can't|can not|never|refuse[sd]?|reject(?:s|ed)?|denie[sd]|deny|block(?:s|ed)?|fail(?:s|ed|ures?)?|invalid|errors?|unless|expire[sd]?|conflicts?|unpaid|declined?|declines|wrong|flag(?:s|ged)?|lacks?|missing|outside|times? out|timeout|unavailable|duplicates?|over the limit|too (?:many|large|long|old)|not (?:allowed|permitted|accepted|charged|saved|sent|shown)|(?:is|are) told why)\b/i;
   // A measure written as a state ("billing is paused") rather than something to count or time.
   const STATE = /\b(?:is|are|was|were|be|been|gets?|got)\s+(?:\w+ly\s+)?(?:\w+ed|\w+en|done|complete|live|in place|working|fixed|set|sent|shut|built|paid|ready|available)\b/i;
+  // Words that make a measure something to count or time, whatever its verb. "On time" alone is not one.
+  const COUNTED = /%|\b(?:shares?|percent(?:ages?)?|numbers?|rates?|averages?|time (?:to|until|from|between|taken|spent))\b/i;
   // Text that looks pasted from a document: markdown, or more than one line in a criterion.
   const PASTED = /\n|\*\*|__|`|^\s*(?:[-*+•]|\d+[.)])\s|^#{1,6}\s/m;
   const STOP_WORDS = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'for', 'on', 'with', 'at', 'by', 'from', 'as', 'is', 'are', 'be', 'can', 'will', 'that', 'this', 'it', 'i', 'my', 'we', 'our', 'so', 'and', 'or', 'not', 'no', 'all', 'any', 'have', 'do', 'want', 'need', 'their', 'they', 'them']);
@@ -148,7 +153,7 @@
       if (vt.length >= 2 && ct.size && shared / vt.length >= 0.55) add('value-circular', 'value', 'what matters here: the "so that" repeats the "I need". Say what is different once they can.');
       const hollow = HOLLOW_VALUE.find((h) => hasWord(val, h));
       if (hollow) add('value-hollow:' + hollow, 'value', `what "${hollow}" means for this story. Say what gets better, and for whom.`);
-      if (clean(s.measure) && STATE.test(s.measure)) add('value-measure-state', 'value', `what to count: "${short(clean(s.measure))}" describes a state, not something that can be counted or timed. Name what should move.`);
+      if (clean(s.measure) && STATE.test(s.measure) && !COUNTED.test(s.measure)) add('value-measure-state', 'value', `what to count: "${short(clean(s.measure))}" describes a state, not something that can be counted or timed. Name what should move.`);
       if (!clean(s.measure)) add('value-measure', 'value', 'whether it worked, and so will you. Name the measure it should move.', 'No measure for this one');
     }
     // Done when
@@ -283,7 +288,7 @@
     [['scope', 'Not in this story'], ['constraints', 'Use and don\'t touch'], ['terms', 'Terms'], ['stop', 'Stop and ask when']].forEach(([k, title]) => {
       out.push({ key: k, title, items: listOf(s, k).map(oneLine), notes: notes(k), empty: 'Not stated.' });
     });
-    out[out.length - 1].fixed = STOP_PROTOCOL;
+    out[out.length - 1].fixed = kept.some((g) => g.id === 'stop-empty') ? STOP_OUTSIDE : STOP_PROTOCOL;
     const decided = kept.filter((g) => !IN_PLACE.includes(g.id.split(':')[0])).map((g) => keptLine(g, s));
     if (decided.length) out.push({ key: 'decided', title: 'Kept as written, by decision', items: decided, notes: [] });
     out.push({ key: 'bring', title: 'Bring back', items: [], notes: [], fixed: BRING_BACK });
