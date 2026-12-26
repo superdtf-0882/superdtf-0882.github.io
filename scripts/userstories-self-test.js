@@ -186,6 +186,17 @@ if (T) {
   say(has(with_({ criteria: ['The page loads with no delay.'] }), 'criteria-failure'), 'AC-8: "no delay" says nothing about failure');
   // AC-9: the handoff says what the builder does at a stop condition, every time.
   say(typeof T.STOP_PROTOCOL === 'string' && T.handoff(good).includes(T.STOP_PROTOCOL) && T.handoff(with_({ stop: [] })).includes(T.STOP_PROTOCOL) && /stop, say which condition you met, set out the options you see, and wait for an answer/.test(T.STOP_PROTOCOL), 'AC-9: every handoff says to stop, say which condition was met, give the options and wait');
+  // The stop line agrees with the answer above it (998-DT2): "It may decide everything", left on purpose, isn't taken back.
+  const FULL = "On meeting any of these, or anything this handoff doesn't settle: stop,", OUTSIDE = 'If anything falls outside this story: stop, say what it is, set out the options you see, and wait for an answer.';
+  const noStop = with_({ stop: [] }), all = left1(noStop, 'stop-empty');
+  say(T.handoff(noStop, all).includes('the builder may decide everything within this story.\n\n' + OUTSIDE) && !T.handoff(noStop, all).includes(FULL), 'with "It may decide everything" left on purpose, the builder stops only outside this story');
+  say(T.handoff(noStop).includes(FULL) && !T.handoff(noStop).includes(OUTSIDE), 'with no stop conditions and no answer, the full stop line stays');
+  say(T.handoff(good, all).includes(FULL) && !T.handoff(good, all).includes(OUTSIDE), 'with stop conditions named, the full stop line stays');
+  const moved = with_({ stop: [], capability: other });
+  say(T.handoff(moved, all).includes(FULL) && !T.handoff(moved, all).includes(OUTSIDE), 'once that answer asks again, the full stop line is back');
+  // A measure that counts something is a measure, whatever its verb (998-DT2).
+  ['Share of refunds that are processed within one day', 'The percentage of invoices that are paid on time', '% of tickets that are closed in a day', 'Number of orders that are cancelled', 'Average time until a refund is issued', 'Time until the account is fixed'].forEach((m) => say(!has(with_({ measure: m }), 'value-measure-state'), 'a measure that counts something is not questioned: ' + m));
+  ['Billing is paused', 'Refunds are processed on time', 'Every invoice is paid at the same time'].forEach((m) => say(has(with_({ measure: m }), 'value-measure-state'), 'a measure written as a state is still questioned: ' + m));
   const gk = T.gherkin(good);
   say(/Feature: Issue a prorated refund/.test(gk) && (gk.match(/Scenario:/g) || []).length === 2, 'the Gherkin has a scenario for each criterion', gk);
   say(/Rule:/.test(T.gherkin(with_({ standing: true }))), 'a standing rule is written as a Gherkin Rule');
