@@ -1,6 +1,7 @@
 // Self-test for User Stories for Product Managers at /userstories/: the guesses it finds, the drills
 // (pinned, so no change drops or alters them unseen), what it writes out, when an answer left on purpose
-// asks again, the page's wiring, and where the site lists it. OKF-TOGAF#285.
+// asks again, the page's wiring, and where the site lists it. OKF-TOGAF#285; the amendment after the owner's
+// critique of 12/17 is checked line by line against its acceptance lines, AC-1 to AC-10.
 // Run: node scripts/userstories-self-test.js
 'use strict';
 const fs = require('fs');
@@ -92,8 +93,17 @@ if (T) {
     ['scope-empty', { scope: [] }, [{ capability: other }], { actor: 'Billing Agent' }],
     ['constraints-empty', { constraints: [] }, [{ capability: other }], { actor: 'Billing Agent' }],
     ['terms-empty', { terms: [] }, [{ capability: other }], { actor: 'Billing Agent' }],
-    ['stop-empty', { stop: [] }, [{ capability: other }], { actor: 'Billing Agent' }]
+    ['stop-empty', { stop: [] }, [{ capability: other }], { actor: 'Billing Agent' }],
+    ['value-measure-state', { measure: 'Refunds are processed' }, [{ measure: 'Refunds are completed' }], { actor: 'Billing Agent' }],
+    ['terms-shape', { terms: ['Prorated'] }, [{ terms: ['Prorated refund'] }], { actor: 'Billing Agent' }],
+    ['format', { scope: ['**Partial refunds** for any reason'] }, [{ scope: ['**Partial refunds** for card payments'] }], { actor: 'Billing Agent' }]
   ];
+  // What leaving an answer adds to the copied handoff: at least one line that isn't there otherwise, and each with words in it.
+  const writes = (s, left) => {
+    const before = new Set(T.handoff(s, {}).split('\n'));
+    const added = T.handoff(s, left).split('\n').filter((x) => x.trim() && !/^## /.test(x) && !before.has(x));
+    return added.length > 0 && added.every((x) => /[a-z]{2}/i.test(x.replace(/^- (\[ \] )?/, '')) && !/undefined|NaN|null|\[object/.test(x));
+  };
   LEFT.forEach(([kind, first, changes, elsewhere]) => {
     const s = with_(first);
     const g = T.guesses(s).find((x) => kindOf(x.id) === kind);
@@ -101,12 +111,19 @@ if (T) {
     say(!!g && !!g.leave && !openKinds(s, left).includes(kind), `"${kind}" can be left on purpose`);
     changes.forEach((c) => say(openKinds(with_(Object.assign({}, first, c)), left).includes(kind), `"${kind}", once left, asks again when the ${Object.keys(c)[0]} it was about changes`));
     say(!openKinds(with_(Object.assign({}, first, elsewhere)), left).includes(kind), `"${kind}", once left, stays left when something else changes`);
+    say(writes(s, left), `"${kind}", once left, is written into the copied handoff`);
   });
   // A kind of guess added later can't skip this: every one the logic can raise and leave is in the list above.
   const src = fs.readFileSync(path.join(root, 'public', 'userstories', 'stories.js'), 'utf8');
   const raised = [...new Set([...src.matchAll(/\badd\(['`]([a-z-]+)/g)].map((m) => m[1]))];
   const onlyFix = ['actor-empty', 'capability-empty', 'value-empty', 'criteria-empty'];
   say(raised.length > 0 && raised.filter((k) => !onlyFix.includes(k)).sort().join() === LEFT.map((x) => x[0]).sort().join(), 'every kind of guess that can be left has its case here', raised);
+  // An item kept as one is written for each of the five lists, not only the one above.
+  T.LISTS.forEach((k) => {
+    const s = with_({ [k]: ['**Pasted** words: kept, and never dropped'] });
+    const g = T.guesses(s).find((x) => x.id.startsWith('format:' + k + ':'));
+    say(!!g && writes(s, leave(s, {}, g.id)), `an item in "${k}" kept as one is written into the copied handoff`);
+  });
   // The first of two criteria is left, then removed: the one that takes its place was never answered.
   const pair = with_({ criteria: ['The export is fast.', 'The import is fast.', 'A request without access is refused.'] });
   const gone = with_({ criteria: ['The import is fast.', 'A request without access is refused.'] });
@@ -121,8 +138,54 @@ if (T) {
   // Writing it out.
   say(T.sentence(good) === 'When a customer cancels and asks for a refund, as a Support Agent, I need to issue a prorated refund, so that customers are not charged for months they did not use.', 'the story reads as one sentence', T.sentence(good));
   const md = T.handoff(good);
-  say(['## Story', '**Measure:** Refund disputes a month', '- [ ] A refund over $500 cannot be issued without a supervisor.', '## Not in this story', "## Use and don't touch", '## Terms', '## Stop and ask when', '## Bring back'].every((x) => md.includes(x)), 'the handoff carries the story, measure, tests, scope, constraints, terms, stop conditions and what to bring back', md);
-  say(!T.handoff(with_({ scope: [] })).includes('## Not in this story'), 'an empty section is left out of the handoff');
+  say(['## Story', 'Measure: Refund disputes a month', '- [ ] AC-2: A refund over $500 cannot be issued without a supervisor.', '## Not in this story', "## Use and don't touch", '## Terms', '## Stop and ask when', '## Bring back'].every((x) => md.includes(x)), 'the handoff carries the story, measure, tests, scope, constraints, terms, stop conditions and what to bring back', md);
+  // A builder's note left empty is said to be empty, so the builder can see the gap.
+  say(/## Not in this story\n\nNot stated\./.test(T.handoff(with_({ scope: [] }))), 'an empty note nobody has answered reads "Not stated."');
+
+  // The amendment after the owner's critique of 12/17 (DTOG's brief of that date): each check its acceptance line.
+  // Written to fail, not to stop, on the page before the amendment: a function it lacks reads as a failed check.
+  const fn = (name, fallback) => (typeof T[name] === 'function' ? T[name] : fallback);
+  const drillDone = fn('drillDone', () => false), listOf = fn('listOf', (s, k) => s[k] || []), handoffSections = fn('handoffSections', () => []);
+  const left1 = (s, id) => { const g = T.guesses(s).find((x) => x.id === id || x.id.startsWith(id + ':')); return g ? T.leave(s, {}, g.id) : {}; };
+  // AC-1: a measure written as a state is a guess; the drills' measures are not.
+  say(has(with_({ measure: 'The subscription, delivery, and billing are paused' }), 'value-measure-state'), 'AC-1: a measure written as a state ("are paused") is a guess');
+  say(!has(with_({ measure: 'Cancellations among subscribers who say they are travelling' }), 'value-measure-state'), 'AC-1: a measure that names what to count is not, even with "are" in it');
+  // AC-2: a term that defines nothing is a guess; "term: meaning" is not.
+  say(has(with_({ terms: ['Pausing should feel intuitive to the subscriber'] }), 'terms-shape'), 'AC-2: a term that defines nothing is a guess');
+  say(!has(with_({ terms: ['Pause: no charges and no deliveries'] }), 'terms-shape') && !has(with_({ terms: ['A pause means no charges'] }), 'terms-shape'), 'AC-2: "term: meaning" and "X means Y" define a term');
+  // AC-3: a drill is done only when its story is ready and each harm it lists is ticked as prevented.
+  const cd = T.drill('circular');
+  const cdLeft = T.leave(cd.model, {}, 'criteria-value');
+  say(!drillDone(cd, cd.model, cdLeft, {}) && !drillDone(cd, cd.model, cdLeft, { 0: true, 1: true }) && drillDone(cd, cd.model, cdLeft, { 0: true, 1: true, 2: true }), 'AC-3: a drill is done only when every harm it lists is ticked, and its story is ready');
+  say(!drillDone(cd, cd.start, {}, { 0: true, 1: true, 2: true }), 'AC-3: ticks alone never finish a drill');
+  // AC-4: every answer left on purpose reaches the handoff.
+  const noC = with_({ constraints: [] });
+  say(T.handoff(noC, left1(noC, 'constraints-empty')).includes("## Use and don't touch\n\nNone: the approach is the builder's choice."), 'AC-4: "Anything goes" is written into the handoff');
+  const noF = with_({ criteria: ['The refund is issued.'] });
+  say(T.handoff(noF, left1(noF, 'criteria-failure')).includes('None of these criteria has a failure path'), 'AC-4: "There is no failure path" is written into the handoff');
+  const ui = with_({ capability: 'a modal to edit profiles' });
+  say(/## Kept as written, by decision\n\n- The design named in "I need" \(modal\) is required/.test(T.handoff(ui, left1(ui, 'capability-ui'))), 'AC-4: a design kept on purpose is written into the handoff as required');
+  say(T.handoff(good, T.leave(good, {}, 'criteria-value')).includes('confirmed by the product manager'), 'AC-4: the "so that" check, once confirmed, is written into the handoff');
+  const leftKinds = T.guesses(with_({ when: 'the system is running normally', actor: 'user', capability: 'a modal to edit better profiles', value: 'nothing breaks', measure: '', criteria: ['The export is fast.'], scope: [], constraints: [], terms: [], stop: [] })).filter((g) => g.leave);
+  const allLeft = leftKinds.reduce((l, g) => Object.assign(l, { [g.id]: g.about }), {});
+  const hs = handoffSections(with_({ when: 'the system is running normally', actor: 'user', capability: 'a modal to edit better profiles', value: 'nothing breaks', measure: '', criteria: ['The export is fast.'], scope: [], constraints: [], terms: [], stop: [] }), allLeft);
+  const written = hs.reduce((n, sec) => n + sec.notes.length + (sec.key === 'decided' ? sec.items.length : 0), 0);
+  say(leftKinds.length > 0 && written === leftKinds.length, 'AC-4: each of ' + leftKinds.length + ' answers left at once is written once', [leftKinds.length, written]);
+  // AC-5: a heading line in a note is not an item; a leading bullet is a marker, not words.
+  const hd = with_({ stop: ['The customer paid by invoice', '### Elaboration:', '- The card has expired'] });
+  say(listOf(hd, 'stop').join('|') === 'The customer paid by invoice|The card has expired' && !T.handoff(hd).includes('###'), 'AC-5: a pasted heading is not counted or handed off, and a bullet is a marker');
+  // AC-6: a criterion pasted as several paragraphs is flagged, and goes out on one line.
+  const mp = with_({ criteria: ['The refund equals the unused days.\n\n- rounded to the cent\n- shown on the receipt', good.criteria[1]] });
+  say(has(mp, 'format') && T.handoff(mp).includes('- [ ] AC-1: The refund equals the unused days. - rounded to the cent - shown on the receipt'), 'AC-6: a pasted criterion is flagged before copying, and its checklist line stays one line');
+  say(has(with_({ scope: [Array(42).fill('word').join(' ')] }), 'format') && !has(good, 'format'), 'AC-6: an item over 40 words is flagged; short ones are not');
+  // AC-7: criteria carry numbers, and Bring back asks for them.
+  say(/- \[ \] AC-1: .*\n- \[ \] AC-2: /.test(T.handoff(good)) && /by its number \(AC-1, AC-2/.test(T.handoff(good)) && /Scenario: AC-1/.test(T.gherkin(good)), 'AC-7: every criterion carries its number, in the handoff and the Gherkin, and Bring back asks for them');
+  // AC-8 (as DTOG rewrote it): a vague word passes only beside a measured limit, not beside any number.
+  say(has(with_({ criteria: ['Summaries are accurate and helpful for tickets from 2025.', good.criteria[1]] }), 'criteria-subjective'), 'AC-8: "accurate and helpful for tickets from 2025" is a guess: a year is not a limit');
+  say(!has(with_({ criteria: ['Pausing is easy within 3 clicks.', good.criteria[1]] }), 'criteria-subjective') && !has(with_({ criteria: ['The export is fast: under 5 seconds.', good.criteria[1]] }), 'criteria-subjective'), 'AC-8: "within 3 clicks" and "under 5 seconds" are limits');
+  say(has(with_({ criteria: ['The page loads with no delay.'] }), 'criteria-failure'), 'AC-8: "no delay" says nothing about failure');
+  // AC-9: the handoff says what the builder does at a stop condition, every time.
+  say(typeof T.STOP_PROTOCOL === 'string' && T.handoff(good).includes(T.STOP_PROTOCOL) && T.handoff(with_({ stop: [] })).includes(T.STOP_PROTOCOL) && /stop, say which condition you met, set out the options you see, and wait for an answer/.test(T.STOP_PROTOCOL), 'AC-9: every handoff says to stop, say which condition was met, give the options and wait');
   const gk = T.gherkin(good);
   say(/Feature: Issue a prorated refund/.test(gk) && (gk.match(/Scenario:/g) || []).length === 2, 'the Gherkin has a scenario for each criterion', gk);
   say(/Rule:/.test(T.gherkin(with_({ standing: true }))), 'a standing rule is written as a Gherkin Rule');
@@ -187,6 +250,7 @@ say(/^<a href="\/userstories\/"/.test(card) && !/target="_blank"/.test(card), 'i
 say(/User Stories for Product Managers/.test(card) && card.replace(/\s+/g, ' ').includes(DESCRIPTION), "the card carries its title and the owner's description, word for word");
 const llms = read('public/llms.txt');
 say(/\n\/userstories\/\n/.test(llms) && llms.replace(/\s+/g, ' ').includes(DESCRIPTION), 'llms.txt lists /userstories/ with that description');
+say(llms.replace(/\s+/g, ' ').includes('The copied handoff states every answer left on purpose, numbers each criterion, and tells the builder what to do at a stop.'), 'llms.txt says what the copied handoff carries');
 say(/<loc>https:\/\/davidfacer\.com\/userstories\/<\/loc>/.test(read('public/sitemap.xml')), 'the sitemap lists it');
 say(/'\/userstories\/'/.test(read('next.config.js')), 'the site serves it at its address');
 say(/href="\/userstories\/"/.test(read('public/prodmanfinance/index.html')), 'Finance for Product Managers points to it');
@@ -194,5 +258,10 @@ let pkg = {};
 try { pkg = JSON.parse(read('package.json')); } catch (e) { pkg = {}; }
 say(/userstories-self-test\.js/.test((pkg.scripts || {}).prebuild || ''), "the site's build runs this test");
 
+// AC-10: the story form keeps its fields; the page hands off what it shows.
+say((page.match(/id="f-[a-z]+"/g) || []).length === 10, 'AC-10: the form has the same ten fields as before');
+say(/copyText\(T\.handoff\(W\.story, W\.left\)/.test(page) && /T\.handoffSections\(s, left\)/.test(page), 'the page copies and shows the same handoff, answers left on purpose included');
+say(/T\.drillDone\(/.test(page) && /data-tick=/.test(page), 'a drill asks which harms the story prevents');
+say(!/Nothing left to guess|Ready to hand off/.test(page) && /Nothing left that this page can see/.test(page), 'the count claims only what the page can see');
 if (failed) { console.error(failed + ' of ' + checks + ' check(s) failed.'); process.exit(1); }
 console.log('Self-test passed: ' + checks + ' checks.');
