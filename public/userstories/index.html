@@ -277,6 +277,15 @@ details.model[open] > summary { margin-bottom: 14px; }
   main { padding-bottom: 120px; }
 }
 
+/* The stop protocol and Bring back sit under their section's items. */
+.sec ul + .fixed, .sec .meta + .fixed { margin-top: 8px; }
+
+/* A drill's harms, each ticked once the story prevents it. */
+.built .help { margin: 0 0 6px; }
+.built ul { list-style: none; padding-left: 0; }
+.tick { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.tick input { accent-color: var(--brass); margin-top: 4px; flex-shrink: 0; }
+
 /* "See the handoff" scrolls here; the fixed name covers the top of the page. */
 #h-handoff { scroll-margin-top: 72px; }
 
@@ -401,7 +410,7 @@ details.model[open] > summary { margin-bottom: 14px; }
   </details>
 
   <div class="fine">
-    <p><b>How the guesses are found.</b> From the words in each part: a When with "or" in it, a role like "user", an interface word like "modal" in what they need, a "so that" that mostly repeats it, a criterion with a word like "fast" and no number, criteria that never say what must not happen, and anything left blank for the builder. Words are signs, not proof, so most guesses can be left as they are. If you later change the words an answer was about, it asks again. Every story with criteria also gets the guess that matters most: that passing the criteria makes the "so that" true.</p>
+    <p><b>How the guesses are found.</b> From the words in each part: a When with "or" in it, a role like "user", an interface word like "modal" in what they need, a "so that" that mostly repeats it, a criterion with a word like "fast" and no measured limit, a measure written as a state, a term that defines nothing, text pasted as one item, criteria that never say what must not happen, and anything left blank for the builder. Words are signs, not proof, so most guesses can be left as they are. If you later change the words an answer was about, it asks again. Every answer you leave on purpose is written into the handoff, so the builder can tell a decision from something forgotten. Every story with criteria also gets the guess that matters most: that passing the criteria makes the "so that" true.</p>
     <p>The story joins the job story's When to the As a, I need, so that form, with acceptance criteria. Drills 2, 3 and 5 start from an earlier version of this page. The page stores and sends nothing; your work is gone when you close it, so copy what you want to keep.</p>
   </div>
   <p class="back"><a href="/sampleprototypes/">← Prototypes</a></p>
@@ -431,11 +440,11 @@ details.model[open] > summary { margin-bottom: 14px; }
 
   // Each drill keeps its own work while you move between them.
   const work = {};
-  const fresh = (id) => { const d = DRILLS.find((x) => x.id === id); return { story: d ? T.normalize(d.start) : T.blank(), left: {} }; };
+  const fresh = (id) => { const d = DRILLS.find((x) => x.id === id); return { story: d ? T.normalize(d.start) : T.blank(), left: {}, ticks: {} }; };
   let cur = DRILLS[0].id;
   let W = (work[cur] = fresh(cur));
   const drillOf = (id) => DRILLS.find((x) => x.id === id) || null;
-  const isDone = (id) => !!(work[id] && drillOf(id) && T.ready(work[id].story, work[id].left));
+  const isDone = (id) => !!(work[id] && T.drillDone(drillOf(id), work[id].story, work[id].left, work[id].ticks));
 
   // ---------- practice bar ----------
   function renderPick() {
@@ -456,8 +465,9 @@ details.model[open] > summary { margin-bottom: 14px; }
     $('restart').textContent = d ? 'Start again' : 'Clear';
     $('intro').innerHTML = d
       ? `<p class="note"><span class="h">${esc(d.code)} · ${esc(d.lesson)}</span>${esc(d.mission)}</p>
-         <div class="built"><span class="h">What an agent might build from this version</span><ul>${d.built.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>`
+         <div class="built"><span class="h">What an agent might build from this version</span><p class="help">Tick each one your story now prevents.</p><ul>${d.built.map((b, i) => `<li><label class="tick"><input type="checkbox" data-tick="${i}"${W.ticks[i] ? ' checked' : ''}><span>${esc(b)}</span></label></li>`).join('')}</ul></div>`
       : '<p class="note"><span class="h">Your own story</span>Write a story from your backlog and see what a builder would have to guess.</p>';
+    $('intro').querySelectorAll('[data-tick]').forEach((b) => b.addEventListener('change', () => { W.ticks[b.dataset.tick] = b.checked; update(); }));
   }
 
   // ---------- the story and the builder's notes ----------
@@ -499,7 +509,6 @@ details.model[open] > summary { margin-bottom: 14px; }
   $('add-crit').addEventListener('click', () => { W.story.criteria.push(''); renderCrits(); growAll(); update(); $('cr-' + (W.story.criteria.length - 1)).focus(); });
 
   // ---------- the handoff ----------
-  const items = (l) => (l || []).map((x) => String(x).trim()).filter(Boolean);
   const noEnd = (t) => String(t || '').trim().replace(/[.\s]+$/, '');
   const article = (a) => (/^(an?|the)\s/i.test(a) ? a : (/^[aeiou]/i.test(a) ? 'an ' : 'a ') + a);
   function storyHTML(s) {
@@ -515,23 +524,19 @@ details.model[open] > summary { margin-bottom: 14px; }
         <button class="linkish" type="button" data-fix="${esc(g.id)}">${fix}</button>
         ${g.leave ? `<button class="linkish" type="button" data-leave="${esc(g.id)}">${esc(g.leave)}</button>` : ''}</div></div>`;
   }
-  // The brief, section by section. With `gs`, each section carries its open guesses.
-  function briefHTML(s, gs) {
-    const at = (part) => (gs ? gs.filter((g) => g.part === part).map(guessHTML).join('') : '');
-    const list = (part, title, empty) => {
-      const l = items(s[part]);
-      return `<div class="sec"><span class="k">${esc(title)}</span>${l.length ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">${esc(empty)}</p>`}${at(part)}</div>`;
-    };
-    return `<div class="sec"><span class="k">Story</span><p class="story">${storyHTML(s)}</p>
-        ${s.standing ? '<p class="meta"><b>Standing rule:</b> holds all the time.</p>' : ''}
-        ${noEnd(s.measure) ? `<p class="meta"><b>Measure:</b> ${esc(noEnd(s.measure))}</p>` : ''}
-        ${['when', 'actor', 'capability', 'value'].map(at).join('')}</div>
-      ${list('criteria', 'Done when: each one is a test', 'No criteria yet.')}
-      ${list('scope', 'Not in this story', 'Nothing ruled out.')}
-      ${list('constraints', "Use and don't touch", 'No constraints given.')}
-      ${list('terms', 'Terms', 'No terms defined.')}
-      ${list('stop', 'Stop and ask when', 'Nothing to stop for.')}
-      <div class="sec"><span class="k">Bring back</span><p class="fixed">${esc(T.BRING_BACK)}</p></div>`;
+  // The brief, section by section, as the builder receives it: the same sections the copied handoff has, with
+  // each answer left on purpose in its place. With `gs`, each section also carries its open guesses.
+  const PARTS_OF = { story: ['when', 'actor', 'capability', 'value'], criteria: ['criteria'], scope: ['scope'], constraints: ['constraints'], terms: ['terms'], stop: ['stop'] };
+  function briefHTML(s, left, gs) {
+    const at = (parts) => (gs ? gs.filter((g) => parts.includes(g.part)).map(guessHTML).join('') : '');
+    return T.handoffSections(s, left).map((sec) => {
+      const body = sec.key === 'story'
+        ? `<p class="story">${storyHTML(s)}</p>`
+        : sec.items.length ? `<ul>${sec.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : (sec.notes.length || !sec.empty ? '' : `<p class="empty">${esc(sec.empty)}</p>`);
+      const notes = sec.notes.map((x) => `<p class="meta">${esc(x)}</p>`).join('');
+      const fixed = sec.fixed ? `<p class="fixed">${esc(sec.fixed)}</p>` : '';
+      return `<div class="sec"><span class="k">${esc(sec.title)}</span>${body}${notes}${fixed}${at(PARTS_OF[sec.key] || [])}</div>`;
+    }).join('');
   }
   function renderHandoff() {
     const gs = T.open(W.story, W.left);
@@ -539,7 +544,7 @@ details.model[open] > summary { margin-bottom: 14px; }
     const d = drillOf(cur);
     $('count').innerHTML = n
       ? `<span class="n short">${n}</span><span class="t">${n === 1 ? 'thing the builder would have to guess' : 'things the builder would have to guess'}</span>`
-      : `<span class="n clear">0</span><span class="t">Nothing left to guess. Ready to hand off${d ? '; compare with the model answer below' : ''}.</span>`;
+      : `<span class="n clear">0</span><span class="t">Nothing left that this page can see. Read it once as the builder would.${d ? (isDone(cur) ? ' Then compare with the model answer below.' : ' Then tick each harm above that your story now prevents.') : ''}</span>`;
     $('mcount').innerHTML = `<span><b class="${n ? 'short' : 'clear'}">${n}</b>${n === 1 ? 'guess' : 'guesses'} left</span><button class="btn ghost" type="button" id="to-handoff" tabindex="-1">See the handoff</button>`;
     $('to-handoff').addEventListener('click', () => $('h-handoff').scrollIntoView({ behavior: 'smooth', block: 'start' }));
     const ways = T.splitFor(W.story).filter((p) => gs.some((g) => g.act === 'split'));
@@ -547,12 +552,12 @@ details.model[open] > summary { margin-bottom: 14px; }
       ? `<div class="split"><span class="h">This may be more than one story</span>${ways.map((p) => `<p><b>${esc(p.name)}.</b> ${esc(p.how)}</p>`).join('')}
           <details class="allways"><summary>Other ways to split</summary><ul>${T.PATTERNS.filter((p) => !ways.includes(p)).map((p) => `<li><b>${esc(p.name)}.</b> ${esc(p.how)}</li>`).join('')}</ul></details></div>`
       : '';
-    $('brief').innerHTML = briefHTML(W.story, gs);
-    const cnt = (k) => items(W.story[k]).length;
+    $('brief').innerHTML = briefHTML(W.story, W.left, gs);
+    const cnt = (k) => T.listOf(W.story, k).length;
     const parts = [[cnt('criteria'), 'test', 'tests'], [cnt('scope'), 'limit', 'limits'], [cnt('constraints'), 'constraint', 'constraints'], [cnt('terms'), 'term', 'terms'], [cnt('stop'), 'reason to stop', 'reasons to stop']]
       .filter(([k]) => k).map(([k, one, many]) => k + ' ' + (k === 1 ? one : many));
     $('say').innerHTML = storyHTML(W.story);
-    $('say-sub').textContent = (parts.length ? 'With ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. ' : 'Nothing for the builder yet. ') + (n ? (n === 1 ? 'One guess left.' : n + ' guesses left.') : 'Nothing left to guess.');
+    $('say-sub').textContent = (parts.length ? 'With ' + parts.join(', ').replace(/, ([^,]*)$/, ' and $1') + '. ' : 'Nothing for the builder yet. ') + (n ? (n === 1 ? 'One guess left.' : n + ' guesses left.') : 'Nothing left that this page can see.');
     $('brief').querySelectorAll('[data-leave]').forEach((b) => b.addEventListener('click', () => { W.left = T.leave(W.story, W.left, b.dataset.leave); update(); }));
     $('brief').querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', () => fix(gs.find((g) => g.id === b.dataset.fix))));
     $('brief').querySelectorAll('[data-standing]').forEach((b) => b.addEventListener('click', () => setStanding(true)));
@@ -561,9 +566,9 @@ details.model[open] > summary { margin-bottom: 14px; }
     if (!g) return;
     let el;
     if (g.part === 'criteria') {
-      const m = /^criteria-subjective:(\d+)/.exec(g.id);
+      const m = /^(?:criteria-subjective|format:criteria):(\d+)/.exec(g.id);
       el = m ? $('cr-' + m[1]) : $('cr-0');
-    } else if (g.id === 'value-measure') el = F.measure;
+    } else if (g.id === 'value-measure' || g.id === 'value-measure-state') el = F.measure;
     else if (g.part === 'when' && W.story.standing) el = $('undo-standing');
     else el = F[g.part];
     if (el) { el.focus(); if (el.select && el.value === '') el.select(); }
@@ -575,7 +580,7 @@ details.model[open] > summary { margin-bottom: 14px; }
     $('model').hidden = !d;
     if (!d) { $('model').open = false; return; }
     $('model-body').innerHTML = `<h3>What it does</h3><ul class="points">${d.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <p class="help" style="margin-bottom:6px">One good way to write it, not the only one.</p>${briefHTML(d.model, null)}`;
+      <p class="help" style="margin-bottom:6px">One good way to write it, not the only one.</p>${briefHTML(d.model, {}, null)}`;
   }
 
   // ---------- copy ----------
@@ -589,7 +594,7 @@ details.model[open] > summary { margin-bottom: 14px; }
     };
     try { navigator.clipboard.writeText(text).then(() => say(what + ' copied.'), fallback); } catch (e) { fallback(); }
   }
-  $('copy-md').addEventListener('click', () => copyText(T.handoff(W.story), 'The handoff'));
+  $('copy-md').addEventListener('click', () => copyText(T.handoff(W.story, W.left), 'The handoff'));
   // Copy sits beside the heading, as on the finance page's "Say it to your CFO".
   $('copy-gk').addEventListener('click', () => copyText(T.gherkin(W.story), 'The Gherkin'));
 

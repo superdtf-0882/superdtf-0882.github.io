@@ -10,7 +10,7 @@ readable text, except where marked CARRIED, which means the page itself
 delivers nothing to a reader without a browser and the substance is
 given here instead.
 
-WRITTEN BY HAND on 2026-09-12, last revised 2026-12-23. It is not
+WRITTEN BY HAND on 2026-09-12, last revised 2026-12-26. It is not
 generated from anything, so it can go stale. If a line here disagrees with the page it describes, the
 page is right.
 
@@ -42,8 +42,10 @@ page is right.
   seeing the guesses the builder would have to make. Two panels: the
   story and the notes for its builder on one side, and on the other the
   handoff the builder receives, with the guesses found from the words
-  in each part. Six practice drills, each with a model answer, or a
-  story of the visitor's own. The drills and guesses run in the
+  in each part. The copied handoff states every answer left on purpose,
+  numbers each criterion, and tells the builder what to do at a stop.
+  Six practice drills, each with a model answer, or a story of the
+  visitor's own. The drills and guesses run in the
   browser, so a reader that does not execute JavaScript gets the
   explanations without them. Free to use; it stores and sends nothing.
 

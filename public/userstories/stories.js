@@ -22,7 +22,9 @@
   ];
   const LISTS = ['criteria', 'scope', 'constraints', 'terms', 'stop'];
   const VERBS = ['I want', 'I need', 'I require'];
-  const BRING_BACK = 'Each criterion matched to the test that checks it, and that test\'s result.';
+  const BRING_BACK = 'Each criterion, by its number (AC-1, AC-2 and so on), matched to the test that checks it, and that test\'s result.';
+  // What the builder does at a stop condition, said once under every handoff's stop conditions.
+  const STOP_PROTOCOL = 'On meeting any of these, or anything this handoff doesn\'t settle: stop, say which condition you met, set out the options you see, and wait for an answer.';
 
   // ---------- word lists, kept short and specific ----------
   // A list word only ever raises a guess; the product manager decides whether it applies.
@@ -33,9 +35,18 @@
   const UI_TERMS = ['button', 'dropdown', 'drop-down', 'modal', 'popup', 'pop-up', 'checkbox', 'checkboxes', 'radio button', 'toggle', 'click', 'clicking', 'dialog', 'sidebar', 'menu', 'icon', 'widget', 'drag and drop', 'tooltip', 'carousel', 'react', 'sql', 'api endpoint', 'blue', 'red', 'green'];
   const VAGUE_CAPABILITY = ['better', 'improve', 'improved', 'enhance', 'enhanced', 'optimize', 'optimise', 'streamline', 'thing', 'things', 'stuff', 'properly', 'seamless', 'seamlessly'];
   const HOLLOW_VALUE = ['use the feature', 'it works', 'works properly', 'security is maintained', 'nothing breaks', 'better experience', 'good experience', 'be happy', 'do my job', 'make it easier', 'everything works', 'billing is better', 'work faster', 'be more efficient', 'add value'];
-  // Subjective words in a criterion, unless the criterion also gives a number.
+  // Subjective words in a criterion, unless the criterion also gives a measured limit: a comparison with a number
+  // ("under 5 seconds", "at least 90%", "within 3 clicks") or a share ("180 of 200"). A number alone, such as a
+  // year or a sample's size, is not a limit.
   const SUBJECTIVE = ['fast', 'quick', 'quickly', 'easy', 'easily', 'intuitive', 'seamless', 'seamlessly', 'user-friendly', 'user friendly', 'properly', 'correctly', 'works well', 'smooth', 'smoothly', 'nice', 'good', 'accurate', 'helpful', 'appropriate', 'appropriately', 'reasonable', 'robust', 'securely', 'clean'];
-  const FAILURE_WORDS = /\b(cannot|can't|can not|not|no|none|never|refused?|rejects?|rejected|denied|deny|blocked?|fails?|failed|invalid|error|errors|without|outside|unless|missing|expires?|expired|instead|stays|remains?|conflicts?|unpaid|declined?|flag|flags|flagged)\b/i;
+  const LIMIT = /(?:\b(?:under|over|below|above|within|at least|at most|no more than|no fewer than|fewer than|less than|more than|up to)\s+\$?\d)|(?:[<>≤≥]\s*\$?\d)|(?:\d[\d,.]*\s*(?:%|percent\b|ms\b|milliseconds?\b|secs?\b|seconds?\b|mins?\b|minutes?\b|hrs?\b|hours?\b|days?\b|weeks?\b|months?\b|years?\b|clicks?\b|taps?\b|steps?\b|screens?\b|attempts?\b|retries\b))|(?:\b\d[\d,]*\s+(?:of|out of|in)\s+(?:every\s+)?\d)/i;
+  // Words that say what happens when something goes wrong. Everyday words such as "no", "not" and "without" are
+  // left out: "loads with no delay" says nothing about failure.
+  const FAILURE_WORDS = /\b(cannot|can't|can not|never|refuse[sd]?|reject(?:s|ed)?|denie[sd]|deny|block(?:s|ed)?|fail(?:s|ed|ures?)?|invalid|errors?|unless|expire[sd]?|conflicts?|unpaid|declined?|declines|wrong|flag(?:s|ged)?|lacks?|missing|outside|times? out|timeout|unavailable|duplicates?|over the limit|too (?:many|large|long|old)|not (?:allowed|permitted|accepted|charged|saved|sent|shown)|(?:is|are) told why)\b/i;
+  // A measure written as a state ("billing is paused") rather than something to count or time.
+  const STATE = /\b(?:is|are|was|were|be|been|gets?|got)\s+(?:\w+ly\s+)?(?:\w+ed|\w+en|done|complete|live|in place|working|fixed|set|sent|shut|built|paid|ready|available)\b/i;
+  // Text that looks pasted from a document: markdown, or more than one line in a criterion.
+  const PASTED = /\n|\*\*|__|`|^\s*(?:[-*+•]|\d+[.)])\s|^#{1,6}\s/m;
   const STOP_WORDS = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'for', 'on', 'with', 'at', 'by', 'from', 'as', 'is', 'are', 'be', 'can', 'will', 'that', 'this', 'it', 'i', 'my', 'we', 'our', 'so', 'and', 'or', 'not', 'no', 'all', 'any', 'have', 'do', 'want', 'need', 'their', 'they', 'them']);
   // Actions named in a capability. Two or more, joined by a comma, "and" or "or", suggests several stories.
   const ACTIONS = ['create', 'edit', 'update', 'delete', 'remove', 'void', 'add', 'view', 'export', 'import', 'approve', 'reject', 'cancel', 'pause', 'resume', 'search', 'filter', 'sort', 'share', 'invite', 'assign', 'reassign', 'issue', 'send', 'download', 'upload', 'print', 'schedule', 'track', 'configure', 'archive', 'restore', 'merge', 'review', 'compare', 'pay', 'refund', 'publish', 'book', 'rename', 'copy', 'move'];
@@ -46,6 +57,14 @@
   const hasWord = (text, w) => new RegExp('(^|[^a-z0-9-])' + esc(w).replace(/\s+/g, '\\s+') + '($|[^a-z0-9-])', 'i').test(text);
   const words = (s) => lower(s).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP_WORDS.has(w));
   const items = (list) => (Array.isArray(list) ? list : []).map(clean).filter(Boolean);
+  // A part's items as the builder receives them. The four builder notes are one item per line: a line that is
+  // only a heading isn't an item, and a leading bullet is the line's marker, not its words.
+  function listOf(s, k) {
+    if (k === 'criteria') return items(s.criteria);
+    return items(s[k]).map((x) => x.replace(/^(?:[-*+•]|\d+[.)])\s+/, '').trim()).filter((x) => x && !/^#{1,6}(\s|$)/.test(x));
+  }
+  const oneLine = (t) => clean(t).replace(/\s*\n+\s*/g, ' ');
+  const wordCount = (t) => clean(t).split(/\s+/).filter(Boolean).length;
   const short = (c) => (c.length > 60 ? c.slice(0, 57).trim() + '…' : c);
   function countActions(cap) {
     if (!/,|\s(and|or)\s/i.test(' ' + cap + ' ')) return 1;
@@ -85,18 +104,19 @@
     'capability-ui': ['capability'], 'capability-vague': ['capability'], 'capability-several': ['capability'],
     'value-circular': ['value', 'capability'], 'value-hollow': ['value'], 'value-measure': ['value'],
     'criteria-failure': ['criteria'], 'criteria-many': ['criteria'], 'criteria-value': ['criteria', 'value'],
-    'scope-empty': ['capability'], 'constraints-empty': ['capability'], 'terms-empty': ['capability'], 'stop-empty': ['capability']
+    'scope-empty': ['capability'], 'constraints-empty': ['capability'], 'terms-empty': ['capability'], 'stop-empty': ['capability'],
+    'value-measure-state': ['measure']
   };
   function guesses(input) {
     const s = normalize(input);
     const g = [];
-    const wordsOf = (k) => (LISTS.includes(k) ? items(s[k]) : clean(s[k]));
+    const wordsOf = (k) => (LISTS.includes(k) ? listOf(s, k) : clean(s[k]));
     const add = (id, part, text, leave, act, about) => g.push({
       id, part, text, leave: leave === undefined ? 'Leave it' : leave, act: act || null,
       about: JSON.stringify(about === undefined ? (ABOUT[id.split(':')[0]] || [part]).map(wordsOf) : about)
     });
     const when = lower(s.when), actor = clean(s.actor), cap = lower(s.capability), val = lower(s.value);
-    const crit = items(s.criteria);
+    const crit = listOf(s, 'criteria');
 
     // When
     if (!s.standing) {
@@ -128,12 +148,13 @@
       if (vt.length >= 2 && ct.size && shared / vt.length >= 0.55) add('value-circular', 'value', 'what matters here: the "so that" repeats the "I need". Say what is different once they can.');
       const hollow = HOLLOW_VALUE.find((h) => hasWord(val, h));
       if (hollow) add('value-hollow:' + hollow, 'value', `what "${hollow}" means for this story. Say what gets better, and for whom.`);
+      if (clean(s.measure) && STATE.test(s.measure)) add('value-measure-state', 'value', `what to count: "${short(clean(s.measure))}" describes a state, not something that can be counted or timed. Name what should move.`);
       if (!clean(s.measure)) add('value-measure', 'value', 'whether it worked, and so will you. Name the measure it should move.', 'No measure for this one');
     }
     // Done when
     if (!crit.length) add('criteria-empty', 'criteria', 'its own tests, and they will pass.', null);
     crit.forEach((c, i) => {
-      if (/\d/.test(c)) return;
+      if (LIMIT.test(c)) return;
       const subj = [...new Set(SUBJECTIVE.filter((w) => hasWord(c, w)))];
       if (subj.length) add(`criteria-subjective:${i}:${subj.join(',')}`, 'criteria', `what "${subj.join('", "')}" means in "${short(c)}", and test that. Give the number or the behaviour.`, undefined, null, c);
     });
@@ -141,10 +162,20 @@
     if (crit.length > 6) add('criteria-many', 'criteria', `that ${crit.length} criteria fit in one change, which is too big to review well.`, 'Keep them together', 'split');
     if (crit.length && val) add('criteria-value', 'criteria', 'it is done when these pass. If they all pass, is the "so that" true?', 'Yes, it is');
     // For the builder
-    if (!items(s.scope).length) add('scope-empty', 'scope', 'where this story ends, and keep going into what looks nearby.', 'Nothing nearby');
-    if (!items(s.constraints).length) add('constraints-empty', 'constraints', 'its own approach, and may build a second version of something you already have.', 'Anything goes');
-    if (!items(s.terms).length) add('terms-empty', 'terms', 'what your product\'s own words mean.', 'No special terms');
-    if (!items(s.stop).length) add('stop-empty', 'stop', 'everything itself, including what it should not decide alone.', 'It may decide everything');
+    if (!listOf(s, 'scope').length) add('scope-empty', 'scope', 'where this story ends, and keep going into what looks nearby.', 'Nothing nearby');
+    if (!listOf(s, 'constraints').length) add('constraints-empty', 'constraints', 'its own approach, and may build a second version of something you already have.', 'Anything goes');
+    if (!listOf(s, 'terms').length) add('terms-empty', 'terms', 'what your product\'s own words mean.', 'No special terms');
+    if (!listOf(s, 'stop').length) add('stop-empty', 'stop', 'everything itself, including what it should not decide alone.', 'It may decide everything');
+    // A term the builder can use says what it means.
+    listOf(s, 'terms').forEach((t, i) => {
+      if (/^[^:]{1,80}:\s*\S/.test(t) || /\s(?:means|is defined as|refers to)\s/i.test(t) || /\s[—–=]\s/.test(t)) return;
+      add(`terms-shape:${i}`, 'terms', `what "${short(t)}" defines. Write it as "term: what it means".`, undefined, null, t);
+    });
+    // One item, one instruction: text pasted from a document reaches the builder as a single item.
+    LISTS.forEach((k) => listOf(s, k).forEach((x, i) => {
+      if (!PASTED.test(x) && wordCount(x) <= 40) return;
+      add(`format:${k}:${i}`, k, `that "${short(oneLine(x))}" is one instruction, though it looks pasted from a document. Split it, one item per line.`, 'Keep it as one', null, x);
+    }));
     return g;
   }
 
@@ -161,8 +192,14 @@
   // Ready to hand off when every part of the story is written and nothing is left to guess.
   function ready(story, left) {
     const s = normalize(story);
-    const written = (s.standing || clean(s.when)) && clean(s.actor) && clean(s.capability) && clean(s.value) && items(s.criteria).length > 0;
+    const written = (s.standing || clean(s.when)) && clean(s.actor) && clean(s.capability) && clean(s.value) && listOf(s, 'criteria').length > 0;
     return !!written && open(s, left).length === 0;
+  }
+  // A drill is done when its story is ready and each harm an agent might cause from its first version is
+  // ticked as one the product manager's story now prevents: a judgment the page asks for, not one it makes.
+  function drillDone(drill, story, left, ticks) {
+    const t = ticks || {};
+    return !!drill && ready(story, left) && drill.built.every((_, i) => !!t[i]);
   }
 
   // ---------- splitting ----------
@@ -197,25 +234,74 @@
     const head = s.standing ? 'Always' : 'When ' + (noEnd(s.when) || '…');
     return `${head}, as ${article(noEnd(s.actor))}, ${s.verb} ${noEnd(s.capability) || '…'}, so that ${noEnd(s.value) || '…'}.`;
   }
-  // The handoff as Markdown: what a person or an agent would be given to build from.
-  function handoff(input) {
+  // What a guess left on purpose tells the builder. Every answer left on purpose reaches the handoff, so the builder
+  // can tell a decision from an omission.
+  function keptLine(g, s) {
+    const [kind, a, b] = g.id.split(':');
+    const n = (k) => listOf(s, k).length;
+    switch (kind) {
+      case 'when-empty': return 'There is no triggering event: this holds all the time.';
+      case 'when-filler': return `The When is meant as written: "${noEnd(s.when)}".`;
+      case 'when-actor': return 'The role named in the When is meant as written.';
+      case 'when-or': return 'The When is one event, not several.';
+      case 'actor-generic': return `"${noEnd(s.actor)}" is meant as written: any ${a} may do this.`;
+      case 'actor-two': return `"${noEnd(s.actor)}" is one role.`;
+      case 'capability-ui': return `The design named in "${s.verb}" (${a.split(',').join(', ')}) is required, not a suggestion.`;
+      case 'capability-vague': return `"${a.split(',').join('", "')}" in "${s.verb}" is kept as written.`;
+      case 'capability-several': return 'The actions in this story ship together, by decision.';
+      case 'value-circular': case 'value-hollow': return 'The "so that" is kept as written.';
+      case 'value-measure': return 'No measure is named for this story, by decision.';
+      case 'value-measure-state': return 'The measure is kept as written.';
+      case 'criteria-subjective': return `In AC-${+a + 1}, "${b.split(',').join('", "')}" is kept as written.`;
+      case 'criteria-failure': return 'None of these criteria has a failure path: the product manager states this story has none.';
+      case 'criteria-many': return `These ${n('criteria')} criteria ship together, by decision.`;
+      case 'criteria-value': return 'If every criterion passes, the "so that" is true: confirmed by the product manager.';
+      case 'scope-empty': return 'Nothing is ruled out: the product manager sees nothing nearby this could spill into.';
+      case 'constraints-empty': return 'None: the approach is the builder\'s choice.';
+      case 'terms-empty': return 'None: the story\'s words carry their everyday meaning.';
+      case 'stop-empty': return 'None named: the builder may decide everything within this story.';
+      case 'terms-shape': return `"${short(listOf(s, 'terms')[+a] || '')}" is kept as written.`;
+      case 'format': return `${{ criteria: 'AC-' + (+b + 1), scope: 'Not in this story, item ' + (+b + 1), constraints: 'Use and don\'t touch, item ' + (+b + 1), terms: 'Terms, item ' + (+b + 1), stop: 'Stop and ask when, item ' + (+b + 1) }[a]} is kept as one item.`;
+      default: return '';
+    }
+  }
+  // The handoff, section by section, for the page and for Markdown alike. Each section has its items, its notes
+  // (answers left on purpose that belong to it) and, where a builder note is empty and unanswered, says so.
+  const IN_PLACE = ['when-empty', 'value-measure', 'criteria-failure', 'criteria-many', 'criteria-value', 'scope-empty', 'constraints-empty', 'terms-empty', 'stop-empty'];
+  function handoffSections(input, left) {
     const s = normalize(input);
-    const out = ['## Story', '', sentence(s)];
-    if (s.standing) out.push('', 'This is a standing rule: it holds all the time.');
-    if (clean(s.measure)) out.push('', '**Measure:** ' + noEnd(s.measure));
-    const section = (title, list, box) => {
-      const l = items(list);
-      if (!l.length) return;
-      out.push('', '## ' + title, '');
-      l.forEach((x) => out.push((box ? '- [ ] ' : '- ') + x));
-    };
-    section("Done when (each one is a test)", s.criteria, true);
-    section('Not in this story', s.scope);
-    section("Use and don't touch", s.constraints);
-    section('Terms', s.terms);
-    section('Stop and ask when', s.stop);
-    out.push('', '## Bring back', '', BRING_BACK);
-    return out.join('\n') + '\n';
+    const l = left || {};
+    const kept = guesses(s).filter((g) => l[g.id] === g.about);
+    const notes = (part) => kept.filter((g) => g.part === part && IN_PLACE.includes(g.id.split(':')[0])).map((g) => keptLine(g, s));
+    const out = [];
+    const storyNotes = [];
+    if (s.standing) storyNotes.push('This is a standing rule: it holds all the time.');
+    if (clean(s.measure)) storyNotes.push('Measure: ' + noEnd(s.measure));
+    out.push({ key: 'story', title: 'Story', items: [sentence(s)], notes: storyNotes.concat(notes('when'), notes('value')) });
+    const crit = listOf(s, 'criteria').map((c, i) => `AC-${i + 1}: ${oneLine(c)}`);
+    out.push({ key: 'criteria', title: 'Done when (each one is a test)', items: crit, notes: notes('criteria'), box: true, empty: 'No criteria yet.' });
+    [['scope', 'Not in this story'], ['constraints', 'Use and don\'t touch'], ['terms', 'Terms'], ['stop', 'Stop and ask when']].forEach(([k, title]) => {
+      out.push({ key: k, title, items: listOf(s, k).map(oneLine), notes: notes(k), empty: 'Not stated.' });
+    });
+    out[out.length - 1].fixed = STOP_PROTOCOL;
+    const decided = kept.filter((g) => !IN_PLACE.includes(g.id.split(':')[0])).map((g) => keptLine(g, s));
+    if (decided.length) out.push({ key: 'decided', title: 'Kept as written, by decision', items: decided, notes: [] });
+    out.push({ key: 'bring', title: 'Bring back', items: [], notes: [], fixed: BRING_BACK });
+    return out;
+  }
+  // The handoff as Markdown: what a person or an agent would be given to build from.
+  function handoff(input, left) {
+    const out = [];
+    handoffSections(input, left).forEach((sec, n) => {
+      if (n) out.push('');
+      out.push('## ' + sec.title, '');
+      if (sec.key === 'story') out.push(sec.items[0]);
+      else sec.items.forEach((x) => out.push((sec.box ? '- [ ] ' : '- ') + x));
+      if (sec.key !== 'story' && !sec.items.length && !sec.notes.length && sec.empty) out.push(sec.empty);
+      sec.notes.forEach((x) => out.push('', x));
+      if (sec.fixed) out.push('', sec.fixed);
+    });
+    return out.join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
   }
   function lowerFirst(t) { return t && /^[A-Z](?![A-Z])/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
   // "pause my subscription" said of the actor: "pause their subscription".
@@ -225,15 +311,15 @@
     const capText = noEnd(s.capability) || '…';
     const title = cap1(third(capText.replace(/^to\s+/i, '')));
     const lines = ['# A starting point: each scenario still needs its own Given details.', 'Feature: ' + title, '  As ' + article(noEnd(s.actor)), '  ' + s.verb + ' ' + capText, '  So that ' + (noEnd(s.value) || '…'), ''];
-    const crit = items(s.criteria);
+    const crit = listOf(s, 'criteria').map(oneLine);
     const list = crit.length ? crit : ['…'];
     if (s.standing) {
       lines.push('  Rule: ' + title, '');
-      list.forEach((c, i) => lines.push('    Example: Criterion ' + (i + 1), '      Then ' + lowerFirst(noEnd(c)), ''));
+      list.forEach((c, i) => lines.push('    Example: AC-' + (i + 1), '      Then ' + lowerFirst(noEnd(c)), ''));
     } else {
       const who = lower(noEnd(s.actor)).replace(/^(an?|the)\s+/, '') || '…';
       const wants = { 'I want': 'wants', 'I need': 'needs', 'I require': 'requires' }[s.verb];
-      list.forEach((c, i) => lines.push('  Scenario: Criterion ' + (i + 1), '    Given ' + lowerFirst(noEnd(s.when) || '…'), '    And the ' + who + ' ' + wants + ' ' + third(capText), '    Then ' + lowerFirst(noEnd(c)), ''));
+      list.forEach((c, i) => lines.push('  Scenario: AC-' + (i + 1), '    Given ' + lowerFirst(noEnd(s.when) || '…'), '    And the ' + who + ' ' + wants + ' ' + third(capText), '    Then ' + lowerFirst(noEnd(c)), ''));
     }
     return lines.join('\n').replace(/\n+$/, '\n');
   }
@@ -296,5 +382,5 @@
   function drills() { return copy(DRILLS).map((d) => Object.assign(d, { start: normalize(d.start), model: normalize(d.model) })); }
   function drill(id) { return drills().find((d) => d.id === id) || null; }
 
-  return { SECTIONS, VERBS, LISTS, BRING_BACK, PATTERNS: copy(PATTERNS), blank, normalize, guesses, open, leave, ready, splitFor, sentence, handoff, gherkin, drills, drill };
+  return { SECTIONS, VERBS, LISTS, BRING_BACK, STOP_PROTOCOL, PATTERNS: copy(PATTERNS), blank, normalize, listOf, guesses, open, leave, ready, drillDone, splitFor, sentence, handoffSections, handoff, gherkin, drills, drill };
 });
