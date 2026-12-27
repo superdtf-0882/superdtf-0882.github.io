@@ -45,6 +45,31 @@
     * { transition: none !important; animation: none !important; }
   }
 </style>
+
+<!-- The facts below are the ones the page shows, and no others. scripts/home-facts-self-test.js holds them to the CV. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "David Facer",
+  "url": "https://davidfacer.com/",
+  "description": "Product management and enterprise architecture since 2005",
+  "worksFor": {
+    "@type": "EmployeeRole",
+    "roleName": "Strategy & AI Architecture Consultant",
+    "startDate": "2023-11",
+    "worksFor": { "@type": "Organization", "name": "David Facer Consulting" }
+  },
+  "alumniOf": [
+    { "@type": "Organization", "name": "NICE" },
+    { "@type": "Organization", "name": "West Corporation" },
+    { "@type": "Organization", "name": "Hewlett-Packard" },
+    { "@type": "Organization", "name": "inContact" }
+  ],
+  "email": "david.facer@davidfacer.com",
+  "sameAs": ["https://www.linkedin.com/in/davidfacer"]
+}
+</script>
 </head>
 <body class="font-sans text-smoke min-h-screen relative overflow-x-hidden">
 
@@ -62,8 +87,8 @@
     </svg>
   </div>
 
-  <!-- Identity mark, small and discreet, upper-left -->
-  <div class="fixed top-6 left-6 z-20 flex items-center gap-3">
+  <!-- Identity mark, small and discreet, upper-left; on a phone it scrolls away with the page -->
+  <div class="absolute sm:fixed top-6 left-6 z-20 flex items-center gap-3">
     <img src="HeadshotBW.jpg" alt="David Facer" class="w-9 h-11 rounded-lg object-cover object-[center_30%] border border-hairline" />
     <span class="font-sans text-sm text-dim tracking-wide">David Facer</span>
   </div>
@@ -80,6 +105,24 @@
         <div class="text-xs font-mono uppercase tracking-[0.18em] text-dim mb-4">AI-Native Enterprise Operating Architecture</div>
         <h1 class="font-display text-2xl md:text-3xl text-paper leading-snug mb-4">Product Leadership for the AI-Native Enterprise.</h1>
         <p class="text-smoke text-base md:text-lg leading-snug mb-8">I run enterprise architecture the way a product leader manages a portfolio: every framework is a capital investment, and every asset allocation owes a return.</p>
+
+        <section class="mb-6" aria-labelledby="at-a-glance">
+          <h2 id="at-a-glance" class="sr-only">At a glance</h2>
+          <dl class="border-y border-hairline">
+            <div class="sm:flex gap-6 py-3">
+              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Now</dt>
+              <dd class="text-smoke text-sm leading-relaxed">Strategy &amp; AI Architecture Consultant, David Facer Consulting, <span class="whitespace-nowrap">since Nov 2023</span></dd>
+            </div>
+            <div class="sm:flex gap-6 py-3 border-t border-hairline">
+              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Experience</dt>
+              <dd class="text-smoke text-sm leading-relaxed">Product management and enterprise architecture since 2005</dd>
+            </div>
+            <div class="sm:flex gap-6 py-3 border-t border-hairline">
+              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Previously</dt>
+              <dd class="text-smoke text-sm leading-relaxed">NICE &middot; West Corporation &middot; <span class="whitespace-nowrap">Hewlett-Packard</span> &middot; inContact</dd>
+            </div>
+          </dl>
+        </section>
 
         <div class="flex flex-col">
 
