@@ -194,7 +194,8 @@ console.log('--- the page, and where the site lists it ---');
 
   const listed = (read('public/sampleprototypes/index.html').match(/<a href="[^"]+"[\s\S]*?<\/a>/g) || []).filter((c) => /<h2/.test(c));
   const at = listed.findIndex((c) => /^<a href="\/duckblind\/"/.test(c)), card = listed[at] || '';
-  say(at === 2 && /^<a href="\/userstories\/"/.test(listed[0]) && /^<a href="\/prodmanfinance\/"/.test(listed[1]), 'its card sits straight below the two product management tools', at);
+  // OKF-TOGAF#300: Market Readiness joined the product management tools, so there are three above it.
+  say(at === 3 && /^<a href="\/userstories\/"/.test(listed[0]) && /^<a href="\/prodmanfinance\/"/.test(listed[1]) && /^<a href="\/marketmodel\/"/.test(listed[2]), 'its card sits straight below the three product management tools', at);
   say(!!card && !/target="_blank"/.test(card), 'and opens in the same tab');
   say(/Duck Blind Configurator/.test(card) && flat(card).includes(LINE), "the card carries its title and the owner's line, word for word");
   const llms = read('public/llms.txt');
