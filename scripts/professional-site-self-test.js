@@ -8,8 +8,9 @@
 // contact, and sends the curious to aimaturitymodels.com.
 //
 // What it holds the pages to:
-//   - the home page carries one sentence and the professional links, and
-//     nothing of the Independent Research column, its "Or" dividers or the
+//   - the home page carries its one sentence and the professional links, with
+//     the career, the current work and the prototypes around them since
+//     OKF-TOGAF#311 (home-page-self-test.js holds those), and nothing of the Independent Research column, its "Or" dividers or the
 //     superdtf Substack; its meta description follows;
 //   - the Economic Complexity & Sovereignty Assessment is on Prototypes,
 //     labelled a prototype, and off the home page;
