@@ -1,51 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>David Facer</title>
-<meta name="description" content="David Facer runs enterprise architecture the way a product leader manages a portfolio. CV, contact, and the AI-Native Maturity Models." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A0C10' stroke='%23B8924A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23B8924A'/%3E%3C/svg%3E" />
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David Facer — Product Leadership for the AI-Native Enterprise</title>
+<meta name="description" content="David Facer: product management and enterprise architecture since 2005, at NICE, West Corporation, Hewlett-Packard and inContact. Career record, the AI-Native Maturity Models, the Strata governance plane, and working prototypes.">
+<link rel="canonical" href="https://davidfacer.com/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="David Facer">
+<meta property="og:title" content="David Facer — Product Leadership for the AI-Native Enterprise">
+<meta property="og:description" content="Product management and enterprise architecture since 2005, at NICE, West Corporation, Hewlett-Packard and inContact. Now AI-native enterprise architecture and the Strata governance plane.">
+<meta property="og:url" content="https://davidfacer.com/">
+<meta property="og:image" content="https://davidfacer.com/home-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="David Facer: Product Leadership for the AI-Native Enterprise">
+<meta property="profile:first_name" content="David">
+<meta property="profile:last_name" content="Facer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A0C10' stroke='%23B8924A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23B8924A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          ink: '#0A0C10',
-          panel: '#14171D',
-          hairline: '#232730',
-          paper: '#ECEEF1',
-          smoke: '#C9CDD3',
-          dim: '#868C97',
-          brass: '#B8924A',
-          dormant: '#7A8294',
-        },
-        fontFamily: {
-          display: ['Fraunces', 'Georgia', 'serif'],
-          sans: ['Inter', 'system-ui', 'sans-serif'],
-          mono: ['"JetBrains Mono"', 'monospace'],
-        },
-      }
-    }
-  }
-</script>
-
-<style>
-  html, body { background: radial-gradient(ellipse 80% 60% at 50% 35%, #11141A 0%, #07080B 100%); }
-  .portrait-ph {
-    background: linear-gradient(155deg, #1B1F27 0%, #14171D 60%);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
-  }
-</style>
-
 <!-- The facts below are the ones the page shows, and no others. scripts/home-facts-self-test.js holds them to the CV. -->
 <script type="application/ld+json">
 {
@@ -70,131 +46,266 @@
   "sameAs": ["https://www.linkedin.com/in/davidfacer"]
 }
 </script>
+<style>
+  :root {
+    --ink: #0A0C10; --panel: #14171D; --panel-2: #191D24; --hairline: #232730;
+    --paper: #ECEEF1; --smoke: #C9CDD3; --dim: #868C97; --brass: #B8924A;
+    --display: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: radial-gradient(ellipse 80% 60% at 50% 20%, #11141A 0%, #07080B 100%) fixed, #07080B; }
+  body { font-family: var(--sans); color: var(--smoke); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 12px; background: var(--brass); color: var(--ink); padding: 8px 12px; border-radius: 6px; z-index: 10; }
+
+  .site-header { border-bottom: 1px solid var(--hairline); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 7px; padding-bottom: 7px; }
+  .brand { white-space: nowrap; font-family: var(--display); font-size: 19px; color: var(--paper); text-decoration: none; letter-spacing: -0.01em; }
+  nav ul { list-style: none; display: flex; gap: 0 22px; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a { display: block; padding: 11px 0; font-size: 14px; color: var(--dim); text-decoration: none; }
+  nav a:hover, nav a:focus-visible { color: var(--paper); }
+
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); margin: 0 0 14px; }
+  h1, h2, h3 { font-family: var(--display); color: var(--paper); font-weight: 400; letter-spacing: -0.015em; margin: 0; }
+  h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.06; }
+  h2 { font-size: clamp(25px, 3.1vw, 32px); line-height: 1.15; }
+  h3 { font-size: 21px; line-height: 1.25; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; line-height: 1.55; color: var(--smoke); max-width: 34em; margin-top: 18px; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 260px; grid-template-areas: "say photo" "more photo"; grid-template-rows: auto 1fr; column-gap: 56px; align-items: start; padding-top: 64px; padding-bottom: 44px; }
+  .say { grid-area: say; }
+  .more { grid-area: more; }
+  .portrait { grid-area: photo; }
+  .portrait img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--hairline); }
+  figure { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 26px; }
+  .btn { display: inline-block; background: var(--brass); color: var(--ink); font-weight: 600; font-size: 14.5px; padding: 11px 18px; border-radius: 7px; text-decoration: none; }
+  .btn:hover, .btn:focus-visible { background: #C9A35B; }
+  .link { color: var(--brass); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; font-size: 14.5px; }
+  .link:hover, .link:focus-visible { color: #D6B06A; }
+
+  .glance { background: var(--panel); border: 1px solid var(--hairline); border-radius: 14px; padding: 8px 28px; margin-bottom: 20px; }
+  .glance dl { margin: 0; }
+  .glance .row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; padding: 13px 0; border-top: 1px solid var(--hairline); }
+  .glance .row:first-child { border-top: 0; }
+  .glance dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
+  .glance dd { margin: 0; color: var(--paper); font-size: 15.5px; }
+  .keep { white-space: nowrap; }
+
+  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .figures li { border: 1px solid var(--hairline); border-radius: 12px; padding: 18px 18px 16px; background: rgba(20, 23, 29, 0.55); }
+  .figures b { display: block; font-family: var(--display); font-weight: 400; font-size: 32px; color: var(--paper); line-height: 1; margin-bottom: 9px; }
+  .figures span { font-size: 13.5px; line-height: 1.45; color: var(--smoke); display: block; }
+  .source { font-size: 13px; color: var(--dim); }
+  .source .link, footer .link { font-size: 13px; }
+
+  section { padding: 52px 0; border-top: 1px solid var(--hairline); }
+  section.first { border-top: 0; padding-top: 0; }
+  .two { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .section-head { margin-bottom: 24px; }
+  .section-head p, .aside { color: var(--dim); margin: 10px 0 0; max-width: 40em; }
+  .aside { margin-bottom: 14px; }
+  .after { margin-top: 22px; }
+
+  .work { background: var(--panel); border: 1px solid var(--hairline); border-radius: 14px; padding: 30px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; }
+  .work h3 { margin-bottom: 14px; }
+  .work ul { list-style: none; margin: 0; padding: 0; }
+  .work li { border-top: 1px solid var(--hairline); padding: 13px 0; }
+  .work li a { color: var(--paper); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .work li a:hover, .work li a:focus-visible { color: var(--brass); }
+  .work li p { font-size: 14px; color: var(--dim); margin: 4px 0 0; }
+
+  .roles { list-style: none; margin: 0; padding: 0; }
+  .roles li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; padding: 18px 0; border-top: 1px solid var(--hairline); }
+  .roles .emp { font-family: var(--display); font-size: 20px; line-height: 1.25; color: var(--paper); }
+  .roles li:first-child { border-top: 0; padding-top: 0; }
+  .roles .title { color: var(--paper); font-weight: 600; font-size: 15.5px; }
+  .roles .scope { color: var(--smoke); font-size: 14.5px; margin: 4px 0 0; }
+
+  .protos { list-style: none; margin: 0; padding: 0; }
+  .protos li { padding: 14px 0; border-top: 1px solid var(--hairline); }
+  .protos li:first-child { border-top: 0; padding-top: 0; }
+  .protos a { color: var(--paper); font-weight: 600; text-decoration: none; }
+  .protos a:hover, .protos a:focus-visible { color: var(--brass); }
+  .protos p { margin: 3px 0 0; font-size: 14.5px; color: var(--smoke); }
+
+  .contact-links { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 16px; }
+  footer { border-top: 1px solid var(--hairline); padding: 22px 0 30px; font-size: 13px; color: var(--dim); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 4px; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr) 180px; column-gap: 32px; padding-top: 40px; }
+    .two, .work { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* A phone: the photo stands beside the heading, so it takes no height of its own, and the menu has a line to itself. */
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .site-header .wrap { flex-wrap: wrap; gap: 0 20px; padding-top: 12px; padding-bottom: 2px; }
+    nav { flex: 1 0 100%; }
+    nav ul { gap: 0 10px; justify-content: space-between; }
+    .hero { grid-template-columns: minmax(0, 1fr) 84px; grid-template-areas: "say photo" "more more"; grid-template-rows: auto auto; column-gap: 16px; padding-top: 22px; padding-bottom: 26px; }
+    .hero h1 { font-size: 29px; }
+    .hero .eyebrow { margin-bottom: 10px; letter-spacing: 0.12em; }
+    .lede { font-size: 16.5px; line-height: 1.5; margin-top: 14px; }
+    .actions { gap: 8px 20px; margin-top: 16px; }
+    .actions .link, .contact-links .link { padding: 10px 0; }
+    .glance { padding: 4px 20px; }
+    .glance .row, .roles li { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .glance .row { padding: 10px 0; }
+    .work { padding: 22px; }
+    .contact-links { gap: 0 26px; }
+    section { padding: 40px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
 </head>
-<body class="font-sans text-smoke min-h-screen relative overflow-x-hidden">
+<body>
+<a class="skip" href="#main">Skip to content</a>
 
-  <!-- Signature background: faint topographic contour field, a capability "landscape" -->
-  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
-    <svg class="absolute w-full h-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-50,120 C180,90 320,150 560,115 C800,80 980,140 1220,105 C1400,80 1550,110 1650,95" stroke="#B8924A" stroke-opacity="0.045" stroke-width="1.1" fill="none"/>
-      <path d="M-50,210 C160,250 340,180 580,225 C820,270 1000,195 1240,235 C1420,265 1560,210 1650,230" stroke="#3A4150" stroke-opacity="0.07" stroke-width="1" fill="none"/>
-      <path d="M-50,330 C190,300 360,360 600,320 C840,280 1020,350 1260,310 C1440,280 1560,330 1650,305" stroke="#B8924A" stroke-opacity="0.04" stroke-width="1.1" fill="none"/>
-      <path d="M-50,460 C170,500 350,430 590,475 C830,520 1010,440 1250,485 C1430,515 1560,460 1650,480" stroke="#3A4150" stroke-opacity="0.06" stroke-width="1" fill="none"/>
-      <path d="M-50,560 C200,530 330,590 570,545 C810,500 990,565 1230,520 C1420,490 1550,540 1650,515" stroke="#B8924A" stroke-opacity="0.035" stroke-width="1.1" fill="none"/>
-      <path d="M-50,670 C180,710 360,640 600,685 C840,730 1010,650 1250,695 C1430,725 1560,670 1650,690" stroke="#3A4150" stroke-opacity="0.06" stroke-width="1" fill="none"/>
-      <path d="M-50,760 C190,730 340,790 580,750 C820,710 1000,775 1240,735 C1420,705 1550,755 1650,730" stroke="#B8924A" stroke-opacity="0.04" stroke-width="1.1" fill="none"/>
-      <path d="M-50,850 C170,880 350,820 590,860 C830,900 1010,830 1250,870 C1430,895 1560,850 1650,865" stroke="#3A4150" stroke-opacity="0.05" stroke-width="1" fill="none"/>
-    </svg>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">David Facer</a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#career">Career</a></li>
+        <li><a href="#prototypes">Prototypes</a></li>
+        <li><a href="/professional/cv/">CV</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
   </div>
+</header>
 
-  <!-- Identity mark, small and discreet, upper-left; on a phone it scrolls away with the page -->
-  <div class="absolute sm:fixed top-6 left-6 z-20 flex items-center gap-3">
-    <img src="HeadshotBW.jpg" alt="David Facer" class="w-9 h-11 rounded-lg object-cover object-[center_30%] border border-hairline" />
-    <span class="font-sans text-sm text-dim tracking-wide">David Facer</span>
-  </div>
+<main id="main">
 
-  <!-- Quiet footer mark -->
-  <div class="fixed bottom-6 right-6 z-20 text-dim/60 text-xs font-mono tracking-wide hidden sm:block">
-    © 2026
-  </div>
-
-  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 py-28">
-    <div class="w-full max-w-2xl">
-
-      <section class="bg-panel border border-hairline rounded-2xl p-8 md:p-10 transition-colors duration-300 hover:border-brass/40">
-        <div class="text-xs font-mono uppercase tracking-[0.18em] text-dim mb-4">AI-Native Enterprise Operating Architecture</div>
-        <h1 class="font-display text-2xl md:text-3xl text-paper leading-snug mb-4">Product Leadership for the AI-Native Enterprise.</h1>
-        <p class="text-smoke text-base md:text-lg leading-snug mb-8">I run enterprise architecture the way a product leader manages a portfolio: every framework is a capital investment, and every asset allocation owes a return.</p>
-
-        <section class="mb-6" aria-labelledby="at-a-glance">
-          <h2 id="at-a-glance" class="sr-only">At a glance</h2>
-          <dl class="border-y border-hairline">
-            <div class="sm:flex gap-6 py-3">
-              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Now</dt>
-              <dd class="text-smoke text-sm leading-relaxed">Strategy &amp; AI Architecture Consultant, David Facer Consulting, <span class="whitespace-nowrap">since Nov 2023</span></dd>
-            </div>
-            <div class="sm:flex gap-6 py-3 border-t border-hairline">
-              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Experience</dt>
-              <dd class="text-smoke text-sm leading-relaxed">Product management and enterprise architecture since 2005</dd>
-            </div>
-            <div class="sm:flex gap-6 py-3 border-t border-hairline">
-              <dt class="text-dim text-sm sm:w-28 shrink-0 mb-1 sm:mb-0">Previously</dt>
-              <dd class="text-smoke text-sm leading-relaxed">NICE &middot; West Corporation &middot; <span class="whitespace-nowrap">Hewlett-Packard</span> &middot; inContact</dd>
-            </div>
-          </dl>
-        </section>
-
-        <div class="flex flex-col">
-
-          <a href="https://aimaturitymodels.com"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">AI-Native Maturity Models</div>
-              <div class="text-dim text-sm">Open maturity models, free self-assessments, and the practice behind them</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-          <div class="border-t border-hairline"></div>
-
-          <a href="/professional/cv/"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">CV</div>
-              <div class="text-dim text-sm">Career history, roles, and background</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-          <div class="border-t border-hairline"></div>
-
-          <a href="https://maturitymodel.substack.com/" target="_blank" rel="noopener noreferrer"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">Professional Substack</div>
-              <div class="text-dim text-sm">Essays on product strategy, architecture, and how teams build</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-          <div class="border-t border-hairline"></div>
-
-          <a href="/sampleprototypes/"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">Prototypes</div>
-              <div class="text-dim text-sm">Interactive explorations and proof-of-concept builds</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-          <div class="border-t border-hairline"></div>
-
-          <a href="mailto:david.facer@davidfacer.com"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">Contact</div>
-              <div class="text-dim text-sm">david.facer@davidfacer.com</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-          <div class="border-t border-hairline"></div>
-
-          <a href="https://www.linkedin.com/in/davidfacer" target="_blank" rel="noopener noreferrer"
-             class="group flex items-start justify-between gap-4 rounded-xl px-4 py-4 -mx-4 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/60 focus-visible:ring-offset-2 focus-visible:ring-offset-panel">
-            <div class="min-w-0">
-              <div class="font-display text-paper text-base mb-1">LinkedIn</div>
-              <div class="text-dim text-sm">linkedin.com/in/davidfacer</div>
-            </div>
-            <span class="text-brass mt-1 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden="true">→</span>
-          </a>
-
-        </div>
-      </section>
-
+  <div class="wrap hero">
+    <div class="say">
+      <p class="eyebrow">AI-Native Enterprise Operating Architecture</p>
+      <h1>Product Leadership for the AI-Native Enterprise.</h1>
     </div>
-  </main>
+    <div class="more">
+      <p class="lede">I run enterprise architecture the way a product leader manages a portfolio: every framework is a capital investment, and every asset allocation owes a return.</p>
+      <div class="actions">
+        <a class="btn" href="#career">Career highlights</a>
+        <a class="link" href="/professional/cv/">Read the full CV</a>
+        <a class="link" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <figure class="portrait">
+      <img src="/portrait.jpg" alt="David Facer" width="520" height="638">
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <section class="first" aria-labelledby="glance-heading">
+      <h2 id="glance-heading" class="sr-only">At a glance</h2>
+      <div class="glance">
+        <dl>
+          <div class="row"><dt>Now</dt><dd>Strategy &amp; AI Architecture Consultant, David Facer Consulting, <span class="keep">since Nov 2023</span></dd></div>
+          <div class="row"><dt>Experience</dt><dd>Product management and enterprise architecture since 2005</dd></div>
+          <div class="row"><dt>Previously</dt><dd>NICE · West Corporation · <span class="keep">Hewlett-Packard</span> · inContact</dd></div>
+        </dl>
+      </div>
+
+      <ul class="figures" aria-label="Results from the career record">
+        <li><b>4×</b><span>release velocity, across the lifecycle transformations I have led</span></li>
+        <li><b>75%</b><span>fewer quality defects from those same transformations</span></li>
+        <li><b>1M+</b><span>calls a day on the public API platform I led product for at Hewlett-Packard</span></li>
+        <li><b>2 × 2</b><span>M&amp;A from both sides of the table, twice each</span></li>
+      </ul>
+      <p class="source">Each figure is stated, with its context, in the <a class="link" href="/professional/cv/">CV</a>.</p>
+    </section>
+
+    <section aria-labelledby="about-heading">
+      <div class="two">
+        <h2 id="about-heading">From the market to the delivered product</h2>
+        <div>
+          <p>I’m David Facer. Since 2005 my work has connected market understanding, product strategy, platform architecture, and how teams deliver. I’ve held product and platform leadership roles at NICE, West Corporation, Hewlett-Packard and inContact, among others.</p>
+          <p>Today I consult on AI-native enterprise architecture and publish the AI-Native Maturity Models and the Strata governance plane. The prototypes below explore the same questions at a smaller scale, with a few detours into steel and dinosaurs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" aria-labelledby="work-heading">
+      <div class="section-head"><h2 id="work-heading">Current work</h2></div>
+      <div class="work">
+        <div>
+          <p class="eyebrow">Published at aimaturitymodels.com</p>
+          <h3>AI-Native Maturity Models &amp; the Strata governance plane</h3>
+          <p>I develop open models for assessing how work operates with AI and what capability to build next. The Strata governance plane addresses the authority to act, the intent work serves, and the evidence it leaves. EA OKF gives people and agents a common format for their architecture records.</p>
+          <p><a class="link" href="https://aimaturitymodels.com/">Explore the operating architecture</a></p>
+        </div>
+        <ul>
+          <li><a href="https://aimaturitymodels.com/models/">Maturity models</a><p>Describe a capability, its next level, and the evidence of the change.</p></li>
+          <li><a href="https://aimaturitymodels.com/strata/">Strata governance plane</a><p>Define how consequential work is authorized, bounded, attributed, and observed.</p></li>
+          <li><a href="https://aimaturitymodels.com/">AI-Native Enterprise Operating Architecture</a><p>Make the governed record readable and navigable by people and agents.</p></li>
+          <li><a href="https://maturitymodel.substack.com/">Professional Substack</a><p>Essays on product strategy, architecture, and how teams build.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="career" aria-labelledby="career-heading">
+      <div class="section-head">
+        <h2 id="career-heading">Career highlights</h2>
+        <p>Four of the places I’ve worked. The CV gives the full history, with dates.</p>
+      </div>
+      <ol class="roles">
+        <li><span class="emp">NICE</span><div><span class="title">Director of Product Management – Digital Platforms &amp; Platform Data</span><p class="scope">Platform data and APIs, enterprise ontology, and acquired capabilities integrated into the platform.</p></div></li>
+        <li><span class="emp">West Corporation</span><div><span class="title">Vice President, Platform Systems Development</span><p class="scope">Enterprise architecture, portfolio prioritization, delivery governance, and changes to how the organization builds.</p></div></li>
+        <li><span class="emp">Hewlett-Packard</span><div><span class="title">Director of Product Management – Photoanalysis Platforms</span><p class="scope">HP Labs productization and a public API platform handling more than a million calls a day.</p></div></li>
+        <li><span class="emp">inContact</span><div><span class="title">Director of Platform Product Management</span><p class="scope">Enterprise API architecture and governance, data ontology, and the work-item routing abstraction.</p></div></li>
+      </ol>
+      <p class="after"><a class="link" href="/professional/cv/">Read the full career record</a></p>
+    </section>
+
+    <section id="prototypes" aria-labelledby="prototypes-heading">
+      <div class="two">
+        <div>
+          <h2 id="prototypes-heading">Things you can try</h2>
+          <p class="aside">Some begin with a product-management problem. Others begin with a duck blind or a dinosaur. I like making an idea concrete enough that you can question its assumptions.</p>
+          <p><a class="link" href="/sampleprototypes/">All prototypes</a></p>
+        </div>
+        <ul class="protos">
+          <li><a href="/userstories/">User Stories for Product Managers</a><p>Write user stories an AI agent or a developer can build from, by seeing the guesses the builder would have to make.</p></li>
+          <li><a href="/prodmanfinance/">Finance for Product Managers</a><p>Frame projects and initiatives in ways that will make your CFO love them: cash flows against the cost of capital.</p></li>
+          <li><a href="/marketmodel/">Market Readiness for Product Managers</a><p>See when and how your roadmap is outrunning your market, and by which capabilities.</p></li>
+          <li><a href="/duckblind/">Duck Blind Configurator</a><p>Six questions redraw a custom steel pit duck blind as a 3D model, three dimensioned drawings and a parts list. A concept, not engineered.</p></li>
+          <li><a href="https://prototypes.davidfacer.com/dinotherapy">Dinosaur Comics Therapy</a><p>Choose up to three emotions and receive a Dinosaur Comic. Built around Dinosaur Comics by Ryan North and a feelings wheel by Geoffrey Roberts.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-heading">
+      <div class="two">
+        <h2 id="contact-heading">Let’s talk about the work</h2>
+        <div>
+          <p>If you’re hiring a product leader, working through a platform or architecture decision, or want to discuss one of these prototypes, I’d be glad to hear from you.</p>
+          <div class="contact-links">
+            <a class="link" href="mailto:david.facer@davidfacer.com">david.facer@davidfacer.com</a>
+            <a class="link" href="https://www.linkedin.com/in/davidfacer">linkedin.com/in/davidfacer</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 David Facer</span>
+    <a class="link" href="/llms.txt">Guide for AI readers</a>
+  </div>
+</footer>
 
 </body>
 </html>

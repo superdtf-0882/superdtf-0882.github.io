@@ -18,6 +18,13 @@ page is right.
 
 ## Professional
 
+/
+  The home page. One page that says what David Facer does now, with
+  the career in three lines and four figures from the CV; a short
+  introduction; the current work, at aimaturitymodels.com; career
+  highlights at four employers, without dates; five of the prototypes
+  below; and how to get in touch. Serves its own text.
+
 /professional/cv/
   Full curriculum vitae: roles, dates, scope of responsibility.
   Substantial, and the most detailed single document on this domain.
