@@ -20,9 +20,8 @@ const LABEL = "AI-Native Enterprise Operating Architecture";
 const HEADING = "Product Leadership for the AI-Native Enterprise.";
 const SENTENCE = "I run enterprise architecture the way a product leader manages a portfolio: every framework is a capital investment, and every asset allocation owes a return.";
 const HEADINGS = ["At a glance", "From the market to the delivered product", "Current work", "Career highlights", "Things you can try", "Let’s talk about the work"];
-// What the architecture link opens. The site's home page explains the whole until aimaturitymodels.com/eaokf/ is
-// rewritten to do so; this changes to that address then, on the owner's word (1044-DT2).
-const ARCHITECTURE = "https://aimaturitymodels.com/";
+// What the architecture link opens: the page that explains the whole, live since 2026-12-28 (OKF-TOGAF#313).
+const ARCHITECTURE = "https://aimaturitymodels.com/eaokf/";
 const WORK = [["https://aimaturitymodels.com/models/", "Maturity models"], ["https://aimaturitymodels.com/strata/", "Strata governance plane"], [ARCHITECTURE, LABEL], ["https://maturitymodel.substack.com/", "Professional Substack"]];
 const TRY = ["/userstories/", "/prodmanfinance/", "/marketmodel/", "/duckblind/", "https://prototypes.davidfacer.com/dinotherapy"];
 const KEPT = ["https://aimaturitymodels.com/", "/professional/cv/", "https://maturitymodel.substack.com/", "/sampleprototypes/", "mailto:david.facer@davidfacer.com", "https://www.linkedin.com/in/davidfacer"];
@@ -169,7 +168,7 @@ caught("a part gone", "Career highlights</h2>", "</h2>", /^the parts are/);
 caught("the photo gone", "src=\"/portrait.jpg\"", "src=\"/no-portrait.jpg\"", /^the photo is missing/);
 caught("the photo without its size", "width=\"520\"", "", /^the photo's size/);
 caught("a link of the current work changed", "https://aimaturitymodels.com/strata/", "https://aimaturitymodels.com/", /^the four links/);
-caught("the architecture link opening another page", "<a href=\"https://aimaturitymodels.com/\">AI-Native", "<a href=\"https://aimaturitymodels.com/eaokf/\">AI-Native", /^the four links/);
+caught("the architecture link opening another page", "<a href=\"https://aimaturitymodels.com/eaokf/\">AI-Native", "<a href=\"https://aimaturitymodels.com/\">AI-Native", /^the four links/);
 caught("Market Readiness left out", "<a href=\"/marketmodel/\">", "<a href=\"/market/\">", /^the prototypes are/);
 caught("a prototype renamed on the Prototypes page", "Duck Blind Configurator", "Duck Blind Designer", /^the Prototypes page has no card named "Duck/, "protos");
 caught("the contact words gone", "<p>If you", "<p></p><p hidden>If you", /^the contact part/);
