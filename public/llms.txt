@@ -10,7 +10,7 @@ readable text, except where marked CARRIED, which means the page itself
 delivers nothing to a reader without a browser and the substance is
 given here instead.
 
-WRITTEN BY HAND on 2026-09-12, last revised 2026-12-26. It is not
+WRITTEN BY HAND on 2026-09-12, last revised 2026-12-28. It is not
 generated from anything, so it can go stale. If a line here disagrees with the page it describes, the
 page is right.
 
@@ -27,9 +27,9 @@ page is right.
 
 /sampleprototypes/
   Index page describing the working prototypes. Serves its own text.
-  Four are on this domain, the user story tool, the finance tool, the
-  duck blind configurator and the assessment below; the fifth is on a
-  separate subdomain:
+  Five are on this domain, the user story tool, the finance tool, the
+  market readiness tool, the duck blind configurator and the assessment
+  below; the sixth is on a separate subdomain:
 
   https://prototypes.davidfacer.com/dinotherapy
     Dinosaur Comics Therapy. A small interactive piece.
@@ -64,6 +64,21 @@ page is right.
   the visitor's own inputs, so a reader that does not execute
   JavaScript gets the explanations without the figures. Free to use;
   it stores and sends nothing.
+
+/marketmodel/
+  Market Readiness for Product Managers. A tool for product
+  professionals to see when and how their roadmap is outrunning their
+  market, and by which capabilities. Three steps: the market, as up to
+  six capabilities, each with four levels, the share of buyers able at
+  each today, and how fast buyers move up; the roadmap, as the level
+  each capability must reach for today's product and the next three
+  years' releases; and who can buy, as the likely share able to use
+  each release, its range, the capability holding it back, and the one
+  change that would widen it most. It opens on an example market. Its
+  figures are calculated in the browser from the visitor's own
+  estimates, so a reader that does not execute JavaScript gets the
+  explanations without the figures. Free to use; it stores and sends
+  nothing.
 
 /duckblind/
   Duck Blind Configurator. A configurator for a custom steel pit duck

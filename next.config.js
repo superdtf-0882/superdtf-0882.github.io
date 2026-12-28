@@ -12,6 +12,7 @@ const staticPages = [
   '/complexity-sovereignty-assessment/',
   '/blackseamonitor/',
   '/prodmanfinance/',
+  '/marketmodel/',
   '/userstories/',
   '/duckblind/',
 ];

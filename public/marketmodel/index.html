@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Readiness for Product Managers — David Facer</title>
+<meta name="description" content="A tool for product professionals to see when and how their roadmap is outrunning their market, and by which capabilities.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230A0C10' stroke='%23B8924A' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23B8924A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: davidfacer.com's dark stage, as Finance for Product Managers. Four releases across the top, then three steps: the market, the roadmap, who can buy. */
+:root {
+  /* davidfacer.com tokens (sampleprototypes/index.html) */
+  --ink: #0A0C10;
+  --panel: #14171D;
+  --panel-2: #191D24;
+  --hairline: #232730;
+  --paper: #ECEEF1;
+  --smoke: #C9CDD3;
+  --dim: #868C97;
+  --brass: #B8924A;
+  --brass-soft: rgba(184, 146, 74, 0.14);
+  /* semantic, kept apart from the brass accent: mainstream, early majority, early adopters only */
+  --clear: #82B894;
+  --clear-soft: rgba(130, 184, 148, 0.12);
+  --mid: #C9A85E;
+  --mid-soft: rgba(201, 168, 94, 0.12);
+  --short: #D3826C;
+  --short-soft: rgba(211, 130, 108, 0.12);
+  --display: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 35%, #11141A 0%, #07080B 100%) fixed, var(--ink);
+  color: var(--smoke);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.backdrop svg { width: 100%; height: 100%; }
+.name {
+  position: fixed; top: calc(20px + env(safe-area-inset-top, 0px)); left: max(20px, env(safe-area-inset-left, 0px));
+  z-index: 3; color: var(--dim); font-size: 13px; letter-spacing: 0.04em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; border-radius: 6px; padding: 4px 6px;
+}
+.name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--brass); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--brass); }
+.name:hover { color: var(--paper); }
+.copyright { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: max(22px, env(safe-area-inset-right, 0px)); z-index: 3; color: rgba(134,140,151,0.6); font: 12px var(--mono); letter-spacing: 0.05em; }
+@media (max-width: 640px) { .copyright { display: none; } .name { position: absolute; } }
+
+main { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding-block: 96px 80px; }
+.eyebrow { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.18em; color: var(--dim); margin: 0 0 14px; }
+h1 { font: 500 clamp(30px, 5vw, 42px)/1.15 var(--display); color: var(--paper); margin: 0 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+.lead { max-width: 64ch; margin: 0 0 36px; color: var(--smoke); font-size: 16px; }
+h2 { font: 500 24px/1.25 var(--display); color: var(--paper); margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); margin: 0 0 14px; }
+p { margin: 0; }
+a { color: var(--brass); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* The four releases */
+.chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--hairline); border-radius: 14px; background: rgba(20,23,29,0.82); overflow: hidden; margin-bottom: 28px; }
+.link { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; position: relative; min-width: 0; }
+.link + .link { border-left: 1px solid var(--hairline); }
+.link + .link::before { content: "→"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; font-size: 11px; line-height: 16px; text-align: center; color: var(--dim); background: var(--panel); border-radius: 50%; }
+.link:hover { background: rgba(255,255,255,0.02); }
+.link .k { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
+.link .v { font: 500 24px/1.2 var(--display); color: var(--paper); font-variant-numeric: tabular-nums; }
+.link .s { font-size: 12.5px; color: var(--dim); line-height: 1.4; }
+.v.clear, .r.clear { color: var(--clear); }
+.v.even, .r.even { color: var(--mid); }
+.v.short, .r.short { color: var(--short); }
+@media (max-width: 720px) {
+  .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .link:nth-child(3) { border-left: 0; }
+  .link:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+  .link:nth-child(3)::before { display: none; }
+}
+
+/* Steps */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.tab { font: 500 13px var(--sans); color: var(--dim); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.tab .n { font-family: var(--mono); font-size: 11.5px; margin-right: 6px; color: var(--brass); }
+.tab:hover { color: var(--paper); border-color: rgba(184,146,74,0.4); }
+.tab[aria-selected="true"] { color: var(--paper); border-color: var(--brass); background: var(--brass-soft); }
+.panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: 18px; padding: 28px; }
+.panel-head { margin-bottom: 22px; max-width: 70ch; }
+.panel-head p + p { margin-top: 8px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } .panel { padding: 20px; } }
+
+/* Inputs */
+.field { display: grid; gap: 6px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--hairline); }
+.field:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.field-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field label, .label { font-weight: 600; color: var(--paper); font-size: 14px; }
+.help { font-size: 13px; color: var(--dim); line-height: 1.5; }
+.help b { color: var(--smoke); font-weight: 500; }
+.num { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.num input { width: 70px; text-align: right; }
+.num span { font: 13px var(--mono); color: var(--dim); }
+input[type="number"], input[type="text"], select, textarea {
+  background: var(--ink); color: var(--paper); border: 1px solid var(--hairline); border-radius: 8px;
+  padding: 6px 9px; font: 14px var(--sans); min-width: 0;
+}
+input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+input:focus, select:focus, textarea:focus { border-color: var(--brass); outline: none; }
+input[type="range"] { width: 100%; accent-color: var(--brass); margin: 2px 0 0; }
+.wide { width: 100%; }
+.lv-val { font: 13px var(--mono); color: var(--brass); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.top-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-bottom: 24px; }
+@media (max-width: 820px) { .top-fields { grid-template-columns: minmax(0, 1fr); } }
+.top-fields .field { border-bottom: 0; margin: 0; padding: 0; align-content: start; }
+
+/* Dimension cards */
+.dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.dim { background: var(--panel-2); border: 1px solid var(--hairline); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.dim-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dim-n { font: 500 12px var(--mono); color: var(--brass); }
+.dim-name { font: 600 15px var(--sans) !important; }
+.x { font: 500 12px var(--sans); color: var(--dim); background: transparent; border: 1px solid var(--hairline); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+.x:hover { color: var(--short); border-color: rgba(211,130,108,0.45); }
+.sub { display: grid; gap: 5px; }
+.sub label { font-size: 12.5px; font-weight: 500; color: var(--smoke); }
+.levels { display: grid; gap: 8px; }
+.levels-head { display: flex; justify-content: space-between; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); }
+.lvl { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.lvl .ln { font: 12px var(--mono); color: var(--dim); }
+.lvl input[type="text"] { font-size: 13px; }
+.adders { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Roadmap */
+.scroll { overflow-x: auto; position: relative; }
+table.plan { width: 100%; border-collapse: collapse; min-width: 640px; }
+.plan th, .plan td { padding: 10px 10px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+.plan th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); font-weight: 500; }
+.plan td:first-child { color: var(--paper); font-weight: 600; font-size: 14px; width: 22%; }
+.plan select { width: 100%; font-size: 13px; }
+.plan .cellshare { margin-top: 6px; display: block; }
+.plan tfoot td { border-bottom: 0; border-top: 1px solid var(--brass); }
+@media (max-width: 720px) { /* the roadmap, stacked */
+  table.plan { display: block; min-width: 0; }
+  .plan tbody, .plan tfoot, .plan tr { display: block; }
+  .plan thead { display: none; }
+  .plan td, .plan tfoot td { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 8px 0; border: 0; }
+  .plan td:first-child { display: block; width: auto; padding-top: 16px; font-size: 15px; }
+  .plan td[data-when]::before { content: attr(data-when); font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); }
+  .plan select { grid-column: 1 / -1; grid-row: 2; }
+  .plan .cellshare { margin-top: 0; }
+  .plan .pill { justify-self: end; }
+  .plan .range { grid-column: 2; margin-top: 0; text-align: right; }
+  .plan tr { border-bottom: 1px solid var(--hairline); padding-bottom: 8px; }
+  .plan tfoot tr { border-top: 1px solid var(--brass); border-bottom: 0; }
+}
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.clear { color: var(--clear); background: var(--clear-soft); }
+.pill.even { color: var(--mid); background: var(--mid-soft); }
+.pill.short { color: var(--short); background: var(--short-soft); }
+.range { display: block; margin-top: 4px; font: 11.5px var(--mono); color: var(--dim); }
+.key { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; font-size: 12.5px; color: var(--dim); }
+
+/* Results */
+.result { background: var(--panel-2); border: 1px solid var(--hairline); border-radius: 14px; padding: 22px; }
+.result + .result, .result + .note, .note + .note, .note + .result { margin-top: 14px; }
+.note { border-left: 2px solid var(--brass); padding: 2px 0 2px 14px; color: var(--smoke); font-size: 14px; }
+.note .h { display: block; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--brass); margin-bottom: 4px; }
+.chart { width: 100%; height: auto; display: block; margin-top: 4px; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+.legend i { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.years { display: grid; gap: 10px; margin-top: 18px; }
+.yr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 14px 16px; border: 1px solid var(--hairline); border-radius: 12px; }
+.yr .t { color: var(--paper); font-weight: 600; font-size: 14px; }
+.yr .r { font: 500 13px var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yr .d { grid-column: 1 / -1; font-size: 13.5px; color: var(--dim); }
+.yr .d b { color: var(--smoke); font-weight: 500; }
+.yr.worst { border-color: var(--brass); background: var(--brass-soft); }
+table.buy { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.buy th, .buy td { padding: 8px 6px; border-bottom: 1px solid var(--hairline); text-align: right; font-size: 13.5px; }
+.buy th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); }
+.buy th:first-child, .buy td:first-child { text-align: left; }
+.buy td { color: var(--paper); font-family: var(--mono); font-size: 13px; }
+.buy td:first-child { font-family: var(--sans); color: var(--smoke); }
+.say { margin-top: 14px; padding: 16px; border: 1px dashed var(--hairline); border-radius: 12px; }
+.say p { font: 400 16px/1.55 var(--display); color: var(--paper); }
+.say .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.btn { font: 500 13px var(--sans); color: var(--ink); background: var(--brass); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--brass); border: 1px solid rgba(184,146,74,0.45); padding: 6px 11px; font-size: 12.5px; }
+.next { margin-top: 18px; display: flex; justify-content: flex-end; }
+.warn { font-size: 12.5px; color: var(--short); }
+details.more { margin-top: 18px; }
+details.more summary { cursor: pointer; color: var(--brass); font-size: 13.5px; font-weight: 500; }
+details.more[open] summary { margin-bottom: 10px; }
+details.more textarea { width: 100%; min-height: 140px; font: 12px/1.5 var(--mono); }
+.row-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.status { font-size: 12.5px; color: var(--dim); }
+.fine { margin-top: 28px; font-size: 13px; color: var(--dim); max-width: 75ch; }
+.fine p + p { margin-top: 8px; }
+.back { margin-top: 40px; text-align: center; }
+.back a { color: var(--dim); font-size: 14px; text-decoration: none; }
+.back a:hover { color: var(--brass); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-50,120 C180,90 320,150 560,115 C800,80 980,140 1220,105 C1400,80 1550,110 1650,95" stroke="#B8924A" stroke-opacity="0.045" stroke-width="1.1" fill="none"/>
+    <path d="M-50,210 C160,250 340,180 580,225 C820,270 1000,195 1240,235 C1420,265 1560,210 1650,230" stroke="#3A4150" stroke-opacity="0.07" stroke-width="1" fill="none"/>
+    <path d="M-50,330 C190,300 360,360 600,320 C840,280 1020,350 1260,310 C1440,280 1560,330 1650,305" stroke="#B8924A" stroke-opacity="0.04" stroke-width="1.1" fill="none"/>
+    <path d="M-50,460 C170,500 350,430 590,475 C830,520 1010,440 1250,485 C1430,515 1560,460 1650,480" stroke="#3A4150" stroke-opacity="0.06" stroke-width="1" fill="none"/>
+  </svg>
+</div>
+
+<a class="name" href="https://davidfacer.com/">David Facer</a>
+<div class="copyright">© 2026</div>
+
+<main>
+  <p class="eyebrow">Prototype · Can the market keep up?</p>
+  <h1>Market Readiness for Product Managers</h1>
+  <p class="lead">Especially with AI, your roadmap can outrun your market's ability to implement new capabilities. Each release asks buyers to be able to do something, and only some of them can yet. This shows how much of your market can put each year's release to work, which capability holds it back, and what would widen it. The market below is an example; replace it with yours.</p>
+
+  <nav class="chain" aria-label="Who can use each release">
+    <button class="link" data-go="3" type="button"><span class="k">Today's product</span><span class="v" id="c-0">—</span><span class="s" id="cs-0">of target buyers</span></button>
+    <button class="link" data-go="3" type="button"><span class="k">Year 1 release</span><span class="v" id="c-1">—</span><span class="s" id="cs-1">of target buyers</span></button>
+    <button class="link" data-go="3" type="button"><span class="k">Year 2 release</span><span class="v" id="c-2">—</span><span class="s" id="cs-2">of target buyers</span></button>
+    <button class="link" data-go="3" type="button"><span class="k">Year 3 release</span><span class="v" id="c-3">—</span><span class="s" id="cs-3">of target buyers</span></button>
+  </nav>
+
+  <div class="tabs" role="tablist" aria-label="Steps">
+    <button class="tab" role="tab" id="tab-1" aria-controls="p-1" aria-selected="true" type="button"><span class="n">1</span>Your market</button>
+    <button class="tab" role="tab" id="tab-2" aria-controls="p-2" aria-selected="false" tabindex="-1" type="button"><span class="n">2</span>Your roadmap</button>
+    <button class="tab" role="tab" id="tab-3" aria-controls="p-3" aria-selected="false" tabindex="-1" type="button"><span class="n">3</span>Who can buy</button>
+  </div>
+
+  <!-- Step 1 -->
+  <section class="panel" role="tabpanel" id="p-1" aria-labelledby="tab-1">
+    <div class="panel-head">
+      <h2>What your market can do today</h2>
+      <p>Break down your product dimensions into <b>capabilities</b> that the market demands. Then think about what that means for a buyer to implement: their data, their workflows, their controls. For each, write four <b>levels</b>, from what most buyers can do to what few can. Then estimate the share of your target buyers able to work at each level today, and how fast the market is moving up.</p>
+    </div>
+
+    <div class="top-fields">
+      <div class="field">
+        <label for="mk-name">Your market</label>
+        <input id="mk-name" type="text" class="wide" placeholder="Who you sell to, such as mid-market finance teams">
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="mk-n">Target buyers</label></div>
+        <input id="mk-n" type="number" min="0" step="10" class="wide">
+        <p class="help">Companies in your market you could sell to.</p>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="mk-t">How closely capabilities move together</label><span class="lv-val" id="mk-t-v"></span></div>
+        <input id="mk-t" type="range" min="0" max="100" step="5">
+        <p class="help">A buyer strong in one capability is usually strong in others. 100% means always; 0% means unrelated.</p>
+      </div>
+    </div>
+
+    <div class="dims" id="dims"></div>
+    <div class="adders">
+      <button class="btn ghost" id="add" type="button">Add a capability</button>
+      <button class="btn ghost" id="reset" type="button">Restore the example</button>
+    </div>
+    <div class="next"><button class="btn" data-go="2" type="button">Next: your roadmap →</button></div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="panel" role="tabpanel" id="p-2" aria-labelledby="tab-2" hidden>
+    <div class="panel-head">
+      <h2>What each release asks of buyers</h2>
+      <p>For each year, pick the level each capability must reach for a buyer to get that release's value. The share under each choice is the part of your target buyers able to work at that level by then, as the market moves up.</p>
+      <p>A release needs every capability at once, so the bottom row is what counts: the share able to do all of it.</p>
+    </div>
+    <div class="scroll">
+      <table class="plan" id="plan">
+        <thead><tr><th scope="col">Capability</th><th scope="col">Today's product</th><th scope="col">Year 1</th><th scope="col">Year 2</th><th scope="col">Year 3</th></tr></thead>
+        <tbody id="plan-body"></tbody>
+        <tfoot><tr><td>All of it, together</td><td id="pt-0" data-when="Today's product"></td><td id="pt-1" data-when="Year 1"></td><td id="pt-2" data-when="Year 2"></td><td id="pt-3" data-when="Year 3"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="key">
+      <span><span class="pill clear">50%+</span> mainstream</span>
+      <span><span class="pill even">16–49%</span> early majority</span>
+      <span><span class="pill short">under 16%</span> early adopters only</span>
+    </div>
+    <div class="next"><button class="btn" data-go="3" type="button">Next: who can buy →</button></div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="panel" role="tabpanel" id="p-3" aria-labelledby="tab-3" hidden>
+    <div class="panel-head">
+      <h2>Who can put each release to work</h2>
+      <p>The line is the likely share of your target buyers able to use each release. The band runs from the share if capabilities were unrelated to the share if they moved together perfectly.</p>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="result">
+          <h3>Share of target buyers, by release</h3>
+          <svg class="chart" id="chart" viewBox="0 0 460 260" role="img" aria-label="Share of target buyers able to use each release"></svg>
+          <div class="legend"><span><i style="background:var(--brass-soft);border:1px solid rgba(184,146,74,0.45)"></i>range</span><span><i style="background:var(--brass);height:2px"></i>likely</span></div>
+        </div>
+        <div class="years" id="years"></div>
+      </div>
+      <div>
+        <div class="result">
+          <h3>From buyers to customers</h3>
+          <div class="field">
+            <div class="field-top"><label for="win-n">Share you win</label><span class="num"><input id="win-n" type="number" min="0" max="100" step="1"><span>%</span></span></div>
+            <input id="win" type="range" min="0" max="50" step="1" aria-label="Share you win">
+            <p class="help">Of the buyers able to use a release, the share you expect to sign.</p>
+          </div>
+          <table class="buy" id="buy">
+            <thead><tr><th scope="col">Release</th><th scope="col">Able to use it</th><th scope="col">Customers</th><th scope="col">A month</th></tr></thead>
+            <tbody id="buy-body"></tbody>
+          </table>
+        </div>
+        <p class="note"><span class="h">Take it to finance</span>If your project is one of these releases, its customers a month is the number to start from in <a href="/prodmanfinance/">Finance for Product Managers</a>, step 4, as <b>customers starting onboarding each month</b>. That turns this market into the value your project creates.</p>
+        <p class="note" id="basis-note"></p>
+        <div class="say">
+          <div class="row"><h3 style="margin:0">Say it to your leadership</h3><button class="btn ghost" id="copy-say" type="button">Copy</button></div>
+          <p id="say"></p>
+        </div>
+      </div>
+    </div>
+
+    <details class="more" id="save">
+      <summary>Save or open a model</summary>
+      <p class="help">Copy your model as text to keep or send. To open one, paste it into the box or choose a saved file. Nothing is stored or sent by this page.</p>
+      <textarea id="json" aria-label="Model as text" spellcheck="false"></textarea>
+      <div class="row-btns">
+        <button class="btn ghost" id="copy-json" type="button">Copy the model</button>
+        <button class="btn ghost" id="load-json" type="button">Open what's in the box</button>
+        <label class="btn ghost" for="file" style="cursor:pointer">Open a file</label>
+        <input id="file" type="file" accept=".json,.txt,application/json,text/plain" class="sr">
+        <span class="status" id="json-status" role="status"></span>
+      </div>
+    </details>
+  </section>
+
+  <div class="fine">
+    <p><b>How it's worked out.</b> The market moves up a capability's levels at the speed you set, so a level's share in a later year is today's share at an easier level, read between levels in a straight line. A release needs every capability, so the share able to use it lies between the product of the capabilities' shares (unrelated) and the smallest of them (moving together); the likely share sits between the two at the setting you choose.</p>
+    <p>The stages follow the adoption curve: the first 16% of a market are innovators and early adopters, the early majority takes it to 50%, and the rest is mainstream. Shares you enter that rise from one level to the next are capped at the level below. Customers a month spreads a year's customers evenly. The page stores and sends nothing.</p>
+  </div>
+  <div class="back"><a href="/sampleprototypes/">← All prototypes</a></div>
+</main>
+
+<script src="/marketmodel/market.js"></script>
+<script>
+(function () {
+  'use strict';
+  const M = window.Market;
+  const $ = (id) => document.getElementById(id);
+  // The sums live in /marketmodel/market.js. If it didn't load (a saved copy of this page opened on its
+  // own, say), say so plainly rather than leave the steps empty.
+  if (!M) {
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.setAttribute('role', 'alert');
+    n.innerHTML = '<span class="h">The calculations didn\'t load</span>This page works out its results with a companion file, market.js, which has to sit in the same folder. Opened on its own, the steps stay empty.';
+    n.style.marginBottom = '24px';
+    document.querySelector('.chain').before(n);
+    return;
+  }
+  const RELEASE = ["Today's product", 'Year 1 release', 'Year 2 release', 'Year 3 release'];
+  const PLAN_HEAD = ["Today's product", 'Year 1', 'Year 2', 'Year 3'];
+  const STAGE = {
+    early: { label: 'Early adopters only', cls: 'short', phrase: 'early adopters only' },
+    majority: { label: 'Early majority', cls: 'even', phrase: 'the early majority at most' },
+    mainstream: { label: 'Mainstream', cls: 'clear', phrase: 'the mainstream' }
+  };
+  const MAX_DIMS = 6;
+
+  // ---------- the example market: the enterprise architecture sample ----------
+  // The example lives with the sums, where the self-test pins it.
+  const example = () => M.example();
+
+  let S, seq = 0;
+  const tag = (d) => { d.id = 'd' + (++seq); return d; };
+  function adopt(model) { S = model; S.dims.forEach(tag); }
+
+  // ---------- formatting ----------
+  const pct = (v) => (v > 0 && v < 1 ? '<1%' : Math.round(v) + '%');
+  const int = (v) => Math.round(v).toLocaleString('en-US');
+  const perMonth = (v) => (v > 0 && v < 1 ? 'under 1' : v < 10 ? (Math.round(v * 10) / 10).toLocaleString('en-US') : int(v));
+  const speedText = (s) => (s <= 0 ? 'Not moving' : (Math.round(s * 10) / 10) + (s === 1 ? ' level a year' : ' levels a year'));
+  const dimName = (d, i) => d.name.trim() || 'Capability ' + (i + 1);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- step 1: the market ----------
+  function renderDims() {
+    const box = $('dims');
+    box.innerHTML = S.dims.map((d, i) => `
+      <article class="dim" data-id="${d.id}">
+        <div class="dim-head">
+          <span class="dim-n">C${i + 1}</span>
+          <input type="text" class="dim-name" id="nm-${d.id}" aria-label="Name of capability ${i + 1}" placeholder="Capability, such as data readiness">
+          <button class="x" type="button" data-remove="${d.id}" aria-label="Remove capability ${i + 1}">Remove</button>
+        </div>
+        <div class="sub">
+          <label for="bs-${d.id}">How we know</label>
+          <input type="text" id="bs-${d.id}" placeholder="Survey, analyst data, win-loss notes, or our guess">
+        </div>
+        <div class="sub">
+          <div class="field-top"><label for="sp-${d.id}">How fast buyers move up</label><span class="lv-val" id="spv-${d.id}"></span></div>
+          <input type="range" id="sp-${d.id}" min="0" max="1" step="0.1">
+        </div>
+        <div class="levels">
+          <div class="levels-head"><span>Level</span><span>Able today</span></div>
+          ${d.levels.map((l, k) => `
+          <div class="lvl">
+            <span class="ln">L${k + 1}</span>
+            <input type="text" id="lt-${d.id}-${k}" aria-label="Level ${k + 1} of capability ${i + 1}">
+            <span class="num"><input type="number" id="ls-${d.id}-${k}" min="0" max="100" step="1" aria-label="Share able to work at level ${k + 1} today"><span>%</span></span>
+          </div>`).join('')}
+          <p class="warn" id="lw-${d.id}" hidden>A harder level can't have more buyers able than an easier one, so the higher share is capped.</p>
+        </div>
+      </article>`).join('');
+
+    S.dims.forEach((d) => {
+      const nm = $('nm-' + d.id), bs = $('bs-' + d.id), sp = $('sp-' + d.id);
+      nm.value = d.name; bs.value = d.basis; sp.value = d.speed;
+      nm.addEventListener('input', () => { d.name = nm.value; update(); });
+      bs.addEventListener('input', () => { d.basis = bs.value; update(); });
+      sp.addEventListener('input', () => { d.speed = +sp.value; update(); });
+      d.levels.forEach((l, k) => {
+        const t = $(`lt-${d.id}-${k}`), s = $(`ls-${d.id}-${k}`);
+        t.value = l.text; s.value = l.share;
+        t.addEventListener('input', () => { l.text = t.value; update(); });
+        s.addEventListener('input', () => { if (s.value === '') return; l.share = M.clamp(s.value); update(); });
+        s.addEventListener('change', () => { l.share = M.clamp(s.value); s.value = l.share; update(); });
+      });
+    });
+    box.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => {
+      S.dims = S.dims.filter((d) => d.id !== b.dataset.remove);
+      rebuild();
+    }));
+    $('add').disabled = S.dims.length >= MAX_DIMS;
+  }
+
+  // ---------- step 2: the roadmap ----------
+  function renderPlan() {
+    $('plan-body').innerHTML = S.dims.map((d, i) => `
+      <tr><td id="pn-${d.id}"></td>${M.YEARS.map((y) => `
+        <td data-when="${esc(PLAN_HEAD[y])}"><label class="sr" id="pq-${d.id}-${y}" for="pl-${d.id}-${y}"></label>
+          <select id="pl-${d.id}-${y}">${d.levels.map((l, k) => `<option value="${k + 1}"></option>`).join('')}</select>
+          <span class="cellshare" id="ps-${d.id}-${y}"></span></td>`).join('')}</tr>`).join('');
+    S.dims.forEach((d) => M.YEARS.forEach((y) => {
+      const sel = $(`pl-${d.id}-${y}`);
+      sel.value = d.plan[y];
+      sel.addEventListener('change', () => { d.plan[y] = +sel.value; update(); });
+    }));
+  }
+
+  function rebuild() { renderDims(); renderPlan(); readTop(); update(); }
+
+  // ---------- step 3: who can buy ----------
+  // Drawn at the width it has, so the lettering keeps its size on a phone; redrawn when that width changes.
+  let drawn = null;
+  function chart(res) {
+    drawn = res;
+    const W = Math.min(460, Math.max(240, Math.round($('chart').clientWidth) || 460)), H = 260, L = 40, R = W < 320 ? 22 : 14, T = 14, B = 34;
+    const x = (i) => L + (i * (W - L - R)) / 3;
+    const y = (v) => T + (1 - v / 100) * (H - T - B);
+    let s = '';
+    [0, 25, 50, 75, 100].forEach((v) => {
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#232730" stroke-width="1"/>`;
+      s += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+    });
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(16)}" y2="${y(16)}" stroke="#D3826C" stroke-opacity="0.55" stroke-dasharray="4 4"/>`;
+    s += `<text x="${L + 6}" y="${y(16) + 14}" text-anchor="start" style="fill:#D3826C">early adopters 16%</text>`;
+    s += `<text x="${W - R}" y="${y(50) - 5}" text-anchor="end">half the market</text>`;
+    const top = res.map((r, i) => `${x(i)},${y(r.min)}`).join(' ');
+    const bot = res.map((r, i) => `${x(i)},${y(r.prod)}`).reverse().join(' ');
+    s += `<polygon points="${top} ${bot}" fill="rgba(184,146,74,0.14)" stroke="rgba(184,146,74,0.35)" stroke-width="1"/>`;
+    s += `<polyline points="${res.map((r, i) => `${x(i)},${y(r.likely)}`).join(' ')}" fill="none" stroke="#B8924A" stroke-width="2"/>`;
+    res.forEach((r, i) => {
+      const anchor = i === 0 ? 'start' : i === 3 && W >= 320 ? 'end' : 'middle';
+      const ly = r.likely > 88 ? y(r.likely) + 18 : y(r.likely) - 9;
+      s += `<circle cx="${x(i)}" cy="${y(r.likely)}" r="4" fill="#B8924A"/>`;
+      s += `<text x="${x(i)}" y="${ly}" text-anchor="${anchor}" style="fill:#ECEEF1">${pct(r.likely)}</text>`;
+      s += `<text x="${x(i)}" y="${H - 12}" text-anchor="${anchor}">${['Today', 'Year 1', 'Year 2', 'Year 3'][i]}</text>`;
+    });
+    $('chart').setAttribute('viewBox', `0 0 ${W} ${H}`);
+    $('chart').innerHTML = s;
+  }
+  let chartWidth = 0;
+  new ResizeObserver(() => {
+    const w = $('chart').clientWidth;
+    if (w && w !== chartWidth && drawn) { chartWidth = w; chart(drawn); }
+  }).observe($('chart'));
+
+  function worstYear(res) {
+    let w = res[0];
+    res.forEach((r) => { if (r.likely <= w.likely) w = r; });
+    return w;
+  }
+
+  // Lower-case a leading capital for use mid-sentence, unless the word is an acronym (CRM, AI-assisted).
+  const lower = (t) => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  function levelText(d, level) { return (d.levels[level - 1].text || 'level ' + level).trim(); }
+
+  function sentence(res, w) {
+    const n = int(S.buyers), mk = S.market.trim();
+    const of = `of our ${n} target buyers` + (mk ? ` (${lower(mk)})` : '');
+    if (!S.dims.length) return 'Add a capability in step 1 to see who can buy.';
+    if (w.stage === 'mainstream') {
+      return `Every release through year 3 can be put to work by at least ${pct(w.likely)} ${of}, so the roadmap keeps pace with the market.`;
+    }
+    const d = S.dims[w.neck], name = dimName(d, w.neck);
+    let s = `${w.year === 0 ? "Today's product" : 'Our year ' + w.year + ' release'} asks buyers for ${lower(levelText(d, d.plan[w.year]))} in ${lower(name)}. `;
+    s += `About ${pct(w.likely)} ${of} can work at the level it needs in every capability (between ${pct(w.prod)} and ${pct(w.min)}), so it sells to ${STAGE[w.stage].phrase}. `;
+    s += `${name} is what holds it back`;
+    if (w.lever) {
+      const ld = S.dims[w.lever.dim];
+      s += ld === d
+        ? `: asking one level less there would widen the market to ${pct(w.lever.likely)}.`
+        : `, and asking one level less in ${lower(dimName(ld, w.lever.dim))} would widen the market most, to ${pct(w.lever.likely)}.`;
+    } else s += '.';
+    return s;
+  }
+
+  function renderResults(res) {
+    const w = worstYear(res);
+    chart(res);
+    $('years').innerHTML = res.map((r) => {
+      const st = STAGE[r.stage];
+      let d = '';
+      if (S.dims.length) {
+        const nd = S.dims[r.neck];
+        d = `Held back by <b>${esc(dimName(nd, r.neck))}</b>: ${pct(r.shares[r.neck])} can work at level ${nd.plan[r.year]}. Range ${pct(r.prod)} to ${pct(r.min)}.`;
+        if (r.lever) d += ` One level less in <b>${esc(dimName(S.dims[r.lever.dim], r.lever.dim))}</b> widens it to ${pct(r.lever.likely)}.`;
+      }
+      return `<div class="yr${r === w && w.stage !== 'mainstream' ? ' worst' : ''}"><span class="t">${RELEASE[r.year]}</span><span class="r ${st.cls}">${pct(r.likely)} · ${st.label}</span><p class="d">${d}</p></div>`;
+    }).join('');
+
+    const b = M.buyers(res, S.buyers, S.win);
+    $('buy-body').innerHTML = b.map((x) => `<tr><td>${RELEASE[x.year]}</td><td>${int(x.able)}</td><td>${int(x.won)}</td><td>${perMonth(x.perMonth)}</td></tr>`).join('');
+
+    const missing = S.dims.filter((d) => !d.basis.trim()).length;
+    $('basis-note').innerHTML = missing
+      ? `<span class="h">How sure is this</span>${missing} of ${S.dims.length} capabilities don't say how you know their shares. Treat the results as a guess until they do; say where each number comes from in step 1.`
+      : `<span class="h">How sure is this</span>Every capability says how you know its shares. The results are only as good as those sources.`;
+    $('say').textContent = sentence(res, w);
+  }
+
+  // ---------- update everything computed ----------
+  function update() {
+    const res = M.evaluate(S);
+    S.dims.forEach((d, i) => {
+      $('spv-' + d.id).textContent = speedText(d.speed);
+      $('lw-' + d.id).hidden = !M.rises(d.levels.map((l) => l.share));
+      $('pn-' + d.id).textContent = dimName(d, i);
+      M.YEARS.forEach((y) => {
+        const sel = $(`pl-${d.id}-${y}`);
+        $(`pq-${d.id}-${y}`).textContent = `${dimName(d, i)}, ${RELEASE[y]}`;
+        d.levels.forEach((l, k) => { sel.options[k].textContent = `L${k + 1} · ${(l.text || 'Level ' + (k + 1)).trim()}`; });
+        const v = res[y].shares[i];
+        $(`ps-${d.id}-${y}`).innerHTML = `<span class="pill ${STAGE[M.stage(v)].cls}">${pct(v)}</span>`;
+      });
+    });
+    res.forEach((r) => {
+      const st = STAGE[r.stage];
+      $('pt-' + r.year).innerHTML = S.dims.length ? `<span class="pill ${st.cls}">${pct(r.likely)}</span><span class="range">${pct(r.prod)} to ${pct(r.min)}</span>` : '—';
+      const c = $('c-' + r.year);
+      c.textContent = S.dims.length ? pct(r.likely) : '—';
+      c.className = 'v ' + (S.dims.length ? st.cls : '');
+      $('cs-' + r.year).textContent = S.dims.length ? st.label : 'of target buyers';
+    });
+    renderResults(res);
+    $('json').value = JSON.stringify(exportModel(), null, 2);
+  }
+
+  // ---------- the top fields ----------
+  function readTop() {
+    $('mk-name').value = S.market;
+    $('mk-n').value = S.buyers;
+    $('mk-t').value = S.together; $('mk-t-v').textContent = S.together + '%';
+    $('win').value = Math.min(50, S.win); $('win-n').value = S.win;
+  }
+  $('mk-name').addEventListener('input', (e) => { S.market = e.target.value; update(); });
+  $('mk-n').addEventListener('input', (e) => { if (e.target.value === '') return; S.buyers = Math.max(0, +e.target.value || 0); update(); });
+  $('mk-t').addEventListener('input', (e) => { S.together = +e.target.value; $('mk-t-v').textContent = S.together + '%'; update(); });
+  $('win').addEventListener('input', (e) => { S.win = +e.target.value; $('win-n').value = S.win; update(); });
+  $('win-n').addEventListener('input', (e) => { if (e.target.value === '') return; S.win = M.clamp(e.target.value); $('win').value = Math.min(50, S.win); update(); });
+
+  $('add').addEventListener('click', () => {
+    if (S.dims.length >= MAX_DIMS) return;
+    S.dims.push(tag({ name: '', basis: '', speed: 0.3, levels: [['', 75], ['', 45], ['', 20], ['', 5]].map(([text, share]) => ({ text, share })), plan: [1, 2, 3, 4] }));
+    rebuild();
+    $('nm-' + S.dims[S.dims.length - 1].id).focus();
+  });
+  $('reset').addEventListener('click', () => { adopt(example()); rebuild(); });
+
+  // ---------- save and open ----------
+  function exportModel() {
+    return {
+      kind: 'market-readiness', version: 1, market: S.market, targetBuyers: S.buyers, movesTogetherPct: S.together, winPct: S.win,
+      capabilities: S.dims.map((d) => ({ name: d.name, howWeKnow: d.basis, levelsPerYear: d.speed, levels: d.levels.map((l) => ({ text: l.text, ableTodayPct: l.share })), roadmapLevel: { today: d.plan[0], year1: d.plan[1], year2: d.plan[2], year3: d.plan[3] } }))
+    };
+  }
+  function importModel(o) {
+    const thing = (c) => !!c && typeof c === 'object' && !Array.isArray(c);
+    if (!thing(o) || o.kind !== 'market-readiness' || !Array.isArray(o.capabilities) || !o.capabilities.every(thing)) throw new Error("That isn't a model saved from this page.");
+    const lv = (v) => Math.min(4, Math.max(1, Math.round(+v) || 1));
+    return {
+      market: String(o.market || ''), buyers: Math.max(0, +o.targetBuyers || 0), together: M.clamp(o.movesTogetherPct), win: M.clamp(o.winPct),
+      dims: o.capabilities.slice(0, MAX_DIMS).map((c) => {
+        const levels = [0, 1, 2, 3].map((k) => { const l = (c.levels || [])[k] || {}; return { text: String(l.text || ''), share: M.clamp(l.ableTodayPct) }; });
+        const r = c.roadmapLevel || {};
+        return { name: String(c.name || ''), basis: String(c.howWeKnow || ''), speed: Math.min(1, Math.max(0, +c.levelsPerYear || 0)), levels, plan: [lv(r.today), lv(r.year1), lv(r.year2), lv(r.year3)] };
+      })
+    };
+  }
+  const status = (t) => { $('json-status').textContent = t; };
+  function openText(text) {
+    try { adopt(importModel(JSON.parse(text))); rebuild(); status('Opened.'); }
+    catch (e) { status(e instanceof SyntaxError ? "The box doesn't hold a saved model. Copy one from this page and paste it in whole." : e.message); }
+  }
+  $('load-json').addEventListener('click', () => openText($('json').value));
+  $('file').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => openText(String(rd.result));
+    rd.onerror = () => status("That file couldn't be read.");
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+  function copy(text, el, done) {
+    const fallback = () => { if (el.select) { el.focus(); el.select(); } done('Selected. Press Ctrl+C or ⌘C to copy.'); };
+    try { navigator.clipboard.writeText(text).then(() => done('Copied.'), fallback); } catch (e) { fallback(); }
+  }
+  $('copy-json').addEventListener('click', () => { const t = JSON.stringify(exportModel(), null, 2); $('json').value = t; copy(t, $('json'), status); });
+  $('copy-say').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    copy($('say').textContent, $('say'), (m) => { b.textContent = m === 'Copied.' ? 'Copied' : 'Select and copy'; setTimeout(() => { b.textContent = 'Copy'; }, 1800); });
+  });
+
+  // ---------- steps ----------
+  const tabs = [...document.querySelectorAll('.tab')];
+  function go(n) {
+    tabs.forEach((t, i) => {
+      const on = i + 1 === n;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      $('p-' + (i + 1)).hidden = !on;
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => go(i + 1));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const n = ((i + d + tabs.length) % tabs.length) + 1;
+      go(n); tabs[n - 1].focus();
+    });
+  });
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+    go(+b.dataset.go);
+    if (b.classList.contains('btn') || b.classList.contains('link')) $('tab-' + b.dataset.go).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }));
+
+  adopt(example());
+  rebuild();
+})();
+</script>
+</body>
+</html>
