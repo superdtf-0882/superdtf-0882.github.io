@@ -177,18 +177,19 @@ const cards = protos.match(/<a href="[^"]+"[\s\S]*?<\/a>/g) || [];
 const listed = cards.filter((c) => /<h2/.test(c));
 // OKF-TOGAF#285: User Stories for Product Managers joined, above this one. OKF-TOGAF#296: the Duck Blind
 // Configurator joined, below it. OKF-TOGAF#300: Market Readiness for Product Managers joined, straight below it.
-say(listed.length === 6, "six cards", listed.length);
+// OKF-TOGAF#318: Prioritization for Product Managers joined, straight below that.
+say(listed.length === 7, "seven cards", listed.length);
 say(/^<a href="\/userstories\/"/.test(listed[0] || ""), "User Stories for Product Managers comes first");
 const fin = listed[1] || "";
 say(/^<a href="\/prodmanfinance\/"/.test(fin) && !/target="_blank"/.test(fin), "the finance card comes second and opens on the site, in the same tab");
 say(/Finance for Product Managers/.test(fin), "it is titled Finance for Product Managers");
 say(fin.replace(/\s+/g, " ").includes("A tool for product managers to frame projects and initiatives in ways that will make their CFO love them."), "it carries the owner's description, word for word");
-say(/^<a href="\/marketmodel\/"/.test(listed[2] || "") && /^<a href="\/duckblind\/"/.test(listed[3] || "") && /href="\/complexity-sovereignty-assessment\/"/.test(listed[4] || "") && /dinotherapy/.test(listed[5] || ""), "then Market Readiness, the duck blind, the assessment and Dinosaur Comics Therapy");
+say(/^<a href="\/marketmodel\/"/.test(listed[2] || "") && /^<a href="\/prioritization\/"/.test(listed[3] || "") && /^<a href="\/duckblind\/"/.test(listed[4] || "") && /href="\/complexity-sovereignty-assessment\/"/.test(listed[5] || "") && /dinotherapy/.test(listed[6] || ""), "then Market Readiness, Prioritization, the duck blind, the assessment and Dinosaur Comics Therapy");
 
 const llms = read("public/llms.txt");
 say(/\n\/prodmanfinance\/\n/.test(llms), "llms.txt lists /prodmanfinance/");
-say(!/(One is|Two are|Three are|Four are) on this domain/.test(llms) && /Five are on this domain/.test(llms), "llms.txt says five prototypes are on this domain");
-say(/the sixth is on a\s+separate\s+subdomain/.test(llms), "and the sixth on the subdomain");
+say(!/(One is|Two are|Three are|Four are|Five are) on this domain/.test(llms) && /Six are on this domain/.test(llms), "llms.txt says six prototypes are on this domain");
+say(/the seventh is on a\s+separate\s+subdomain/.test(llms), "and the seventh on the subdomain");
 say(/\n## Prototypes on this domain\n/.test(llms) && !/\n## Prototype on this domain\n/.test(llms), "its heading names prototypes, plural");
 // OKF-TOGAF#247 (1124-CC): the entry names the revenue ramp and the onboarding model.
 const llmsFlat = llms.replace(/\s+/g, " ");
