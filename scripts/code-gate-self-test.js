@@ -54,6 +54,34 @@ if (G) {
     "the build's exit follows the stage; --report never refuses");
   fs.rmSync(dir, { recursive: true, force: true });
 
+  // OKF-TOGAF#318, ruled in 1115-DT2: one file is passed over, by its exact place and the exact
+  // fingerprint of its bytes. Tried here on a made-up file, so this test holds without the real one.
+  const kdir = fs.mkdtempSync(path.join(os.tmpdir(), "code-gate-known-")), at = "public/tool/lib.min.js";
+  const sha = (b) => require("crypto").createHash("sha256").update(b).digest("hex");
+  const lib = "function a(e){this.tok" + "en=e.tokenValue}\n", known = { [at]: sha(lib) };
+  const scan = (files, list) => {
+    for (const old of fs.readdirSync(kdir)) fs.rmSync(path.join(kdir, old), { recursive: true, force: true });
+    for (const [rel, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(kdir, rel)), { recursive: true }); fs.writeFileSync(path.join(kdir, rel), text); }
+    const over = [], got = G.scanSecrets(kdir, list, over);
+    return { hits: got.map((h) => h.file.replace(/\\/g, "/") + ":" + h.line + ":" + h.kind).join(), over: over.join() };
+  };
+  const show = (r) => JSON.stringify(r);
+  let r = scan({ [at]: lib }, {});
+  ok(r.hits === at + ":1:assign" && r.over === "", "a library whose own code reads like a secret is reported when nothing names it", show(r));
+  r = scan({ [at]: lib }, known);
+  ok(r.hits === "" && r.over === at, "the one named file, unchanged, is passed over, and said to be", show(r));
+  r = scan({ [at]: lib.replace("function a", "function b") }, known);
+  ok(r.hits === at + ":1:assign" && r.over === "", "with one byte changed it is scanned again", show(r));
+  r = scan({ [at]: lib.replace(/\n/g, "\r\n") }, known);
+  ok(r.hits === at + ":1:assign" && r.over === "", "and with its line endings changed: the bytes are read, not the text", show(r));
+  r = scan({ "public/lib.min.js": lib, "lib.min.js": lib, "public/tool/more/lib.min.js": lib }, known);
+  ok(r.hits.split(",").length === 3 && r.over === "", "the same bytes at another place are scanned", show(r));
+  r = scan({ [at]: lib + "const t = \"" + gh + "\";\n" }, known);
+  ok(r.hits.includes(at + ":2:github") && r.over === "", "a secret added to the end of it, at its right place, is reported", r.hits);
+  fs.rmSync(kdir, { recursive: true, force: true });
+  ok(JSON.stringify(G.KNOWN) === JSON.stringify({ "public/prioritization/exceljs.min.js": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9" }),
+    "one file is named, by its whole path: ExcelJS 4.4.0 as npm publishes it. A new version needs the owner's line", JSON.stringify(G.KNOWN));
+
   // Lint and the audit report, and never refuse -- even when they cannot run.
   const fail = () => { throw new Error("not available"); };
   const lintOut = JSON.stringify([{ filePath: "a.js", errorCount: 2, warningCount: 1 }, { filePath: "b.js", errorCount: 0, warningCount: 3 }]);

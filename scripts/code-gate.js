@@ -10,8 +10,8 @@
 //   (the session-trace export's), copied here less the email shape -- an address
 //   on a page is not a secret -- and less an assignment read from process.env,
 //   which names a variable and holds nothing (found on aimaturitymodels'
-//   pages/api/diagnostic.js by the baseline run, 2026-10-16). The same file
-//   runs on both gated sites, aimaturitymodels and this one.
+//   pages/api/diagnostic.js by the baseline run, 2026-10-16). The other gated
+//   site, aimaturitymodels, runs its own copy, which has no KNOWN file (below).
 //   LINT AND THE DEPENDENCY AUDIT REPORT. They catch patterns and mostly
 //   reversible risk, so they print counts and refuse nothing. A rule moves to
 //   refusing only when its own record shows it would fire rarely and the harm is
@@ -26,7 +26,13 @@
 //
 // HOW IT CAN BE CROSSED (RULE-10, declared): a secret in a shape no pattern
 // knows passes; a secret split across lines passes; the owner can edit this
-// file. The host's own secret scanning on the repository is a second, separate
+// file; and one file is passed over, the KNOWN one below: the spreadsheet
+// library ExcelJS 4.4.0 at public/prioritization/exceljs.min.js, whose own code
+// names variables "token" and "secret" (OKF-TOGAF#318, 1115-DT2). It is passed
+// over only at that path and only while its bytes have that fingerprint, and
+// each build prints that it was. One byte changed and it is scanned like any
+// other. A new version is a new fingerprint, on a new line from the owner.
+// The host's own secret scanning on the repository is a second, separate
 // stop (WP-D6-06 activity 2).
 //
 // Usage: node scripts/code-gate.js            (the build: at stage 2 a secret refuses; the rest report)
@@ -34,6 +40,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { spawnSync } = require("child_process");
 
 const SHAPES = [
@@ -52,6 +59,9 @@ const ASSIGNS = [
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".vercel", "out"]);
 const BINARY = /\.(png|jpe?g|gif|ico|webp|avif|woff2?|ttf|otf|eot|pdf|xlsx?|zip|gz|mp3|mp4|webm|svg)$/i;
 
+// The one file passed over: its whole path from the site's root, and the sha256 of its bytes.
+const KNOWN = { "public/prioritization/exceljs.min.js": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9" };
+
 function kindsIn(line) {
   const kinds = [];
   for (const { kind, re } of SHAPES) if (re.test(line)) kinds.push(kind);
@@ -68,16 +78,20 @@ function kindsIn(line) {
   return kinds;
 }
 
-// Every text file under root, less installed packages, build output and binaries.
-function scanSecrets(root) {
+// Every text file under root, less installed packages, build output, binaries and the
+// KNOWN file while it is unchanged. What was passed over by name is added to `over`.
+function scanSecrets(root, known = KNOWN, over = []) {
   const hits = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(path.join(dir, e.name)); continue; }
       if (!e.isFile() || BINARY.test(e.name)) continue;
       const full = path.join(dir, e.name);
-      let text;
-      try { text = fs.readFileSync(full, "utf8"); } catch { continue; }
+      let bytes;
+      try { bytes = fs.readFileSync(full); } catch { continue; }
+      const rel = path.relative(root, full).replace(/\\/g, "/");
+      if (Object.hasOwn(known, rel) && crypto.createHash("sha256").update(bytes).digest("hex") === known[rel]) { over.push(rel); continue; }
+      const text = bytes.toString("utf8");
       if (text.includes("\u0000")) continue;
       text.split(/\r?\n/).forEach((line, i) => {
         for (const kind of kindsIn(line)) hits.push({ file: path.relative(root, full), line: i + 1, kind });
@@ -125,7 +139,8 @@ function main(argv) {
   const reportOnly = argv.includes("--report");
   const root = path.join(__dirname, "..");
   console.log("CODE GATE (WP-D6-06, OKF-TOGAF#160), stage " + STAGE + (reportOnly ? " -- report only" : ""));
-  const hits = scanSecrets(root);
+  const over = [], hits = scanSecrets(root, KNOWN, over);
+  for (const f of over) console.log("PASSED OVER, unchanged: " + f + " (known by its fingerprint; see this file's header).");
   const refuses = gateExit(hits, reportOnly) !== 0;
   if (hits.length) {
     console.log("SECRETS: " + hits.length + " found -- " + (refuses ? "THE BUILD IS REFUSED" : "reported" + (reportOnly ? "" : "; stage 2 would refuse this build")) + ". File, line and kind; the value is never printed:");
@@ -138,5 +153,5 @@ function main(argv) {
   return gateExit(hits, reportOnly);
 }
 
-module.exports = { scanSecrets, formatSecrets, secretExit, gateExit, STAGE, lintReport, auditReport, kindsIn };
+module.exports = { KNOWN, scanSecrets, formatSecrets, secretExit, gateExit, STAGE, lintReport, auditReport, kindsIn };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
