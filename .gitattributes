@@ -9,3 +9,5 @@
 # renormalized in the same commit, so this file does not leave a latent
 # diff waiting for whoever next touches it.
 * text=auto
+# another project's file, kept byte for byte: scripts/prioritization-self-test.js pins its fingerprint
+public/prioritization/exceljs.min.js -text

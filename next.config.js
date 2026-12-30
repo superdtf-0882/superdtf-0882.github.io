@@ -13,6 +13,7 @@ const staticPages = [
   '/blackseamonitor/',
   '/prodmanfinance/',
   '/marketmodel/',
+  '/prioritization/',
   '/userstories/',
   '/duckblind/',
 ];
